@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lead Scoring Simulator | Tripti Shrivastava</title>
+  <meta name="description" content="Interactive lead scoring and routing simulator: test fit and engagement rules on 15 fictional leads and see why each lead lands where it does.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --app: #f3f4f6;
+      --panel: #ffffff;
+      --panel-alt: #f9fafb;
+      --text: #0f1f3d;
+      --muted: #5b6678;
+      --faint: #8a94a6;
+      --border: #e3e6eb;
+      --border-strong: #cfd5de;
+      --navy: #13294b;
+      --teal: #0f766e;
+      --teal-bg: #e6f5f3;
+      --teal-bar: #14b8a6;
+      --amber: #92400e;
+      --amber-bg: #fef3e2;
+      --track: #e8ebf0;
+      --on-primary: #ffffff;
+      --primary: #0f766e;
+      --primary-hover: #0b5f59;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --radius: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --app: #0a1222;
+        --panel: #111c31;
+        --panel-alt: #0e182b;
+        --text: #e6ecf5;
+        --muted: #a2afc4;
+        --faint: #7483a0;
+        --border: #1f2d47;
+        --border-strong: #2c3d5d;
+        --navy: #e6ecf5;
+        --teal: #5eead4;
+        --teal-bg: rgba(45, 212, 191, 0.12);
+        --teal-bar: #2dd4bf;
+        --amber: #fbbf24;
+        --amber-bg: rgba(251, 191, 36, 0.12);
+        --track: #1f2d47;
+        --on-primary: #04211e;
+        --primary: #2dd4bf;
+        --primary-hover: #5eead4;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--app);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--teal); }
+    a:focus-visible, button:focus-visible, input:focus-visible, tr:focus-visible {
+      outline: 2px solid var(--teal-bar);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    button { font: inherit; color: inherit; }
+
+    .mono { font-family: var(--mono); }
+    .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top bar */
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 48px;
+      font-size: 13px;
+    }
+    .crumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .crumbs a { color: var(--muted); text-decoration: none; }
+    .crumbs a:hover { color: var(--teal); }
+    .crumbs span:last-child { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+    .crumbs .sep { color: var(--faint); }
+    .back {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .back:hover { color: var(--teal); border-color: var(--teal-bar); }
+
+    /* Page header */
+    .page-head {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 22px 0 16px;
+    }
+    .head-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .page-head h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--navy);
+    }
+    .page-head p { margin: 4px 0 0; color: var(--muted); max-width: 820px; }
+
+    .btn-reset {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-reset:hover { border-color: var(--teal-bar); color: var(--teal); }
+
+    .try {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .try .label { margin: 0 6px 0 0; white-space: nowrap; }
+    .try button {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-alt);
+      cursor: pointer;
+    }
+    .try button:hover { border-color: var(--teal-bar); color: var(--teal); }
+
+    .label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 0 0 4px;
+    }
+
+    /* Layout */
+    .sim {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr) 390px;
+      grid-template-areas: "rules center right";
+      gap: 20px;
+      align-items: start;
+      padding-top: 20px;
+      padding-bottom: 40px;
+    }
+    .col { display: grid; gap: 20px; min-width: 0; }
+    .col-rules { grid-area: rules; }
+    .col-center { grid-area: center; }
+    .col-right { grid-area: right; }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .panel-head .meta { font-size: 12px; color: var(--muted); text-align: right; }
+    .panel-body { padding: 16px 18px; }
+
+    /* Chips */
+    .chip {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .chip-high { background: var(--teal-bg); color: var(--teal); }
+    .chip-med { background: var(--amber-bg); color: var(--amber); }
+    .chip-neutral { background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border); }
+    .chip-ghost { background: transparent; color: var(--faint); border: 1px dashed var(--border-strong); }
+
+    /* Rules */
+    .rule-group + .rule-group { border-top: 1px solid var(--border); }
+    .rule-group { padding: 14px 18px; }
+    .rule-group h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .rule-group h3 .num { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .rule-group h3 .num.warn { color: var(--amber); }
+    .warning {
+      margin: 0 0 10px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 12px;
+    }
+    .slider { margin-bottom: 10px; }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .slider input { width: 100%; margin: 2px 0 0; accent-color: var(--primary); }
+    .hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+    .pt-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px;
+      gap: 10px;
+      align-items: center;
+      padding: 5px 0;
+    }
+    .pt-row + .pt-row { border-top: 1px solid var(--border); }
+    .pt-name { font-size: 13px; font-weight: 500; line-height: 1.35; }
+    .pt-desc { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+    .pt-row input {
+      width: 64px;
+      padding: 4px 6px;
+      font-family: var(--mono);
+      font-size: 13px;
+      text-align: right;
+      color: var(--text);
+      background: var(--panel-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+    }
+
+    .switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .switch .track {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: var(--track);
+      border: 1px solid var(--border-strong);
+      transition: background 0.15s ease;
+    }
+    .switch .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      transition: transform 0.15s ease;
+    }
+    .switch input:checked + .track { background: var(--primary); border-color: var(--primary); }
+    .switch input:checked + .track::after { transform: translateX(14px); }
+    .switch input:focus-visible + .track { outline: 2px solid var(--teal-bar); outline-offset: 2px; }
+    .bands { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; }
+    .bands li { display: flex; justify-content: space-between; padding: 2px 0; color: var(--muted); }
+    .bands.off li { text-decoration: line-through; color: var(--faint); }
+
+    /* Matrix */
+    .matrix {
+      display: grid;
+      grid-template-columns: 28px repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mx-axis {
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--faint);
+      text-align: center;
+      line-height: 1.3;
+    }
+    .mx-axis b { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+    .cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      min-height: 66px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease;
+    }
+    .cell:hover { border-color: var(--border-strong); }
+    .cell .cid { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+    .cell .cstage {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .cell .ccount { font-family: var(--mono); font-size: 18px; font-weight: 600; line-height: 1.1; }
+    .cell .ccount.zero { color: var(--faint); font-weight: 400; }
+    .cell-top { display: flex; justify-content: space-between; width: 100%; gap: 6px; }
+    .cell.st-MQL { background: var(--teal-bg); border-color: transparent; }
+    .cell.st-MQL .cstage { color: var(--teal); }
+    .cell.st-Engaged { background: var(--amber-bg); border-color: transparent; }
+    .cell.st-Engaged .cstage { color: var(--amber); }
+    .cell.st-Suspect { background: var(--panel-alt); }
+    .cell.st-Suspect .cstage { color: var(--muted); }
+    .cell.sel { box-shadow: 0 0 0 2px var(--teal-bar); }
+    .mx-intro { margin: 0 0 8px; font-size: 14px; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .sw { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .sw-mql { background: var(--teal-bg); box-shadow: inset 0 0 0 1px var(--teal-bar); }
+    .sw-eng { background: var(--amber-bg); box-shadow: inset 0 0 0 1px var(--amber); }
+    .sw-sus { background: var(--panel-alt); box-shadow: inset 0 0 0 1px var(--border-strong); }
+    .mx-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 16px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Lead table */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 14px; vertical-align: middle; }
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--faint);
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .leads td { border-bottom: 1px solid var(--border); font-size: 14px; }
+    .leads tbody tr:last-child td { border-bottom: 0; }
+    .leads tbody tr { cursor: pointer; }
+    .leads tbody tr:hover td { background: var(--panel-alt); }
+    .leads tbody tr.sel td { background: var(--teal-bg); }
+    .leads tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--teal-bar); }
+    .lead-name { font-weight: 600; white-space: nowrap; }
+    .lead-co { color: var(--muted); }
+    .route-cell { font-size: 13px; }
+    .route-cell .sub { display: block; font-size: 11.5px; color: var(--muted); }
+    .alert-dot { color: var(--amber); font-weight: 600; }
+
+    /* Trace */
+    .trace-head { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .trace-head .who { margin: 0; font-weight: 600; font-size: 16px; }
+    .trace-head .what { margin: 2px 0 8px; font-size: 13px; color: var(--muted); }
+    .trace-head .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    .step {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 10px;
+      padding: 14px 18px;
+    }
+    .step + .step { border-top: 1px solid var(--border); }
+    .step::before {
+      content: counter(step);
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .step h3 { margin: 1px 0 6px; font-size: 14px; font-weight: 600; }
+    .step h3 .num { color: var(--teal); }
+    .lines { margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+    .lines li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .lines li:last-child { border-bottom: 0; }
+    .lines .l-name { color: var(--muted); min-width: 0; }
+    .lines .l-name b { color: var(--text); font-weight: 500; }
+    .lines .l-calc { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .lines .zero .l-calc, .lines .zero .l-name { color: var(--faint); }
+    .total {
+      margin: 8px 0 0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .total b { color: var(--teal); }
+    .say { margin: 8px 0 0; font-size: 13px; }
+    .say.warn { color: var(--amber); }
+    .rules-list { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+    .rules-list li {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 8px;
+      padding: 5px 0;
+    }
+    .rules-list li + li { border-top: 1px dashed var(--border); }
+    .rules-list .tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 0;
+      text-align: center;
+      border-radius: 4px;
+      align-self: start;
+      margin-top: 2px;
+    }
+    .tag-match { background: var(--teal-bg); color: var(--teal); }
+    .tag-no { background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border); }
+    .tag-skip { color: var(--faint); border: 1px dashed var(--border); }
+    .rules-list .r-name { font-weight: 600; }
+    .rules-list .r-why { display: block; color: var(--muted); font-size: 12.5px; }
+    .rules-list li.skipped .r-name { color: var(--faint); font-weight: 500; }
+    .note {
+      margin: 0;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--panel-alt);
+      font-size: 13px;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .note .label { display: block; }
+
+    /* Results bar */
+    .results {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .results-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 48px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .res { display: flex; align-items: baseline; gap: 8px; }
+    .res-name { font-weight: 600; }
+    .res-stats { color: var(--muted); }
+    .res-stats .num { color: var(--text); }
+    .res-rate {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .res-a .res-rate { font-size: 15px; color: var(--navy); }
+    .res-b .res-name { color: var(--teal); }
+    .res-b .res-rate { font-size: 20px; color: var(--teal); }
+    .res-delta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .res-delta[hidden] { display: none; }
+    .res-sep { width: 1px; align-self: stretch; background: var(--border); margin: 4px 0; }
+    .res-tag { margin-left: auto; }
+    .res-rate.flash { animation: flash 0.4s ease-out; }
+    @keyframes flash {
+      from { background: var(--amber-bg); }
+      to { background: transparent; }
+    }
+    .results-note { margin: 0; padding-top: 10px; font-size: 12px; color: var(--muted); }
+    .res-compact, .d-short, .res-tag-sm { display: none; }
+
+    /* Matrix stage popover */
+    .mx-wrap { position: relative; }
+    .pop {
+      position: absolute;
+      z-index: 5;
+      width: 236px;
+      padding: 4px;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px rgba(15, 31, 61, 0.08);
+    }
+    .pop[hidden] { display: none; }
+    .pop-head { padding: 6px 8px 4px; margin: 0; }
+    .pop-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pop-opt:hover, .pop-opt:focus-visible { background: var(--panel-alt); }
+    .pop-opt b { font-weight: 600; }
+    .pop-opt .desc { color: var(--muted); white-space: nowrap; }
+    .pop-opt .check { width: 14px; height: 14px; margin-left: auto; color: var(--teal); visibility: hidden; flex-shrink: 0; }
+    .pop-opt[aria-checked="true"] .check { visibility: visible; }
+    .cell[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--border-strong); }
+
+    /* Inline trace under the expanded row (below 1280px) */
+    .row-caret { display: none; width: 14px; height: 14px; margin: 0 4px -2px -2px; color: var(--faint); transition: transform 0.15s ease; }
+    .leads tbody tr[aria-expanded="true"] .row-caret { transform: rotate(90deg); color: var(--teal); }
+    .leads tbody tr.trace-row { cursor: auto; }
+    .leads tbody tr.trace-row td,
+    .leads tbody tr.trace-row:hover td { padding: 0; background: var(--panel); }
+    .trace-inline { border-left: 3px solid var(--teal-bar); }
+    .trace-inline .who { display: none; }
+    .trace-inline .trace-head { padding-top: 12px; }
+    .trace-inline .note { border-radius: 0; }
+
+    /* Brief highlight after a "Try this" prompt */
+    .cell.pulse { animation: pulse-cell 0.9s ease-out; }
+    @keyframes pulse-cell {
+      0%, 40% { box-shadow: 0 0 0 4px var(--teal-bar); }
+      100% { box-shadow: 0 0 0 2px var(--teal-bar); }
+    }
+    .leads tbody tr.pulse td { animation: pulse-row 0.9s ease-out; }
+    @keyframes pulse-row {
+      0%, 40% { background: var(--amber-bg); }
+      100% { background: var(--teal-bg); }
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--teal); }
+
+    @media (max-width: 1279px) {
+      .col-right { display: none; }
+      .row-caret { display: inline-block; }
+      .sim {
+        grid-template-columns: 280px minmax(0, 1fr);
+        grid-template-areas: "rules center";
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sim {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "center" "rules";
+      }
+      .try { flex-wrap: wrap; overflow: visible; }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .crumbs .hide-sm { display: none; }
+      .page-head h1 { font-size: 21px; }
+      .panel-body, .rule-group, .trace-head, .step, .note, .panel-head { padding-left: 14px; padding-right: 14px; }
+      .results-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0 6px;
+        min-height: 0;
+        font-size: 12px;
+      }
+      .res { gap: 0 5px; flex-wrap: wrap; }
+      .res-rate { padding: 1px 3px; }
+      .res-stats, .res-sep, .res-tag, .d-long { display: none; }
+      .d-short { display: inline; }
+      .res-tag-sm { display: inline-block; margin-left: auto; align-self: center; font-size: 9.5px; letter-spacing: 0.02em; padding: 1px 5px; }
+      .res-compact { display: inline; color: var(--muted); }
+      .res-a .res-rate { font-size: 14px; }
+      .res-b .res-rate { font-size: 16px; }
+      .res-delta { font-size: 11.5px; }
+      .leads tr.trace-row { padding: 0; }
+      .cell { min-height: 58px; padding: 6px 7px; }
+      .cell .cstage { font-size: 9.5px; letter-spacing: 0.02em; }
+      .cell .ccount { font-size: 16px; }
+      .cell .cid { display: none; }
+
+      .leads thead { display: none; }
+      .leads table, .leads tbody, .leads tr, .leads td { display: block; }
+      .leads tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+      .leads tbody tr:last-child { border-bottom: 0; }
+      .leads td { padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+      .leads tbody tr.sel { background: var(--teal-bg); box-shadow: inset 3px 0 0 var(--teal-bar); }
+      .leads tbody tr.pulse { animation: pulse-row 0.9s ease-out; }
+      .leads td + td { margin-top: 4px; }
+      .leads td[data-label]::before {
+        content: attr(data-label);
+        display: inline-block;
+        width: 92px;
+        font-family: var(--mono);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--faint);
+      }
+      .route-cell .sub { display: inline; margin-left: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cell, .switch .track, .switch .track::after, .row-caret { transition: none; }
+      .res-rate.flash, .cell.pulse, .leads tbody tr.pulse td { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a class="hide-sm" href="index.html">Tripti Shrivastava</a><span class="sep hide-sm">/</span>
+        <a href="index.html">Open tasks</a><span class="sep">/</span>
+        <span>Lead Scoring &amp; Routing Simulator</span>
+      </nav>
+      <a class="back" href="index.html">← Back to profile</a>
+    </div>
+  </header>
+
+  <section class="page-head" aria-label="About this simulator">
+    <div class="wrap">
+      <div class="head-top">
+        <div>
+          <h1>Lead Scoring &amp; Routing Simulator</h1>
+          <p>Change the scoring and routing rules, then see where each of 15 sample leads lands and why. Modeled on a Salesforce, Pardot and LeanData setup: fit and engagement together make an MQL, not engagement alone.</p>
+        </div>
+        <button type="button" class="btn-reset" id="reset">Reset to defaults</button>
+      </div>
+      <div class="try" role="group" aria-label="Try this">
+        <span class="label">Try this</span>
+        <button type="button" id="try-fit">See why a highly engaged lead isn't an MQL</button>
+        <button type="button" id="try-decay">Turn off decay</button>
+        <button type="button" id="try-intent">Remove the intent boost</button>
+        <button type="button" id="try-loosen">Loosen the MQL rule</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="results" role="region" aria-label="Sales acceptance by model">
+    <div class="wrap results-row">
+      <div class="res res-a">
+        <span class="res-name">Engagement-only:</span>
+        <span class="res-stats"><span class="num" id="ra-mql"></span> MQLs · <span class="num" id="ra-acc"></span> accepted ·</span>
+        <span class="res-compact" id="ra-compact"></span>
+        <span class="res-rate" id="ra-rate"></span>
+        <span class="res-delta" id="ra-delta" hidden></span>
+      </div>
+      <span class="res-sep" aria-hidden="true"></span>
+      <div class="res res-b">
+        <span class="res-name">Grade × score:</span>
+        <span class="res-stats"><span class="num" id="rb-mql"></span> MQLs · <span class="num" id="rb-acc"></span> accepted ·</span>
+        <span class="res-compact" id="rb-compact"></span>
+        <span class="res-rate" id="rb-rate"></span>
+        <span class="res-delta" id="rb-delta" hidden></span>
+        <span class="chip chip-neutral res-tag-sm">Sample data</span>
+      </div>
+      <span class="res-sep" aria-hidden="true"></span>
+      <span class="chip chip-neutral res-tag">Illustrative sample data</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <p class="results-note" id="results-note"></p>
+  </div>
+
+  <div class="wrap sim">
+
+    <!-- Rules -->
+    <aside class="col col-rules" aria-label="Scoring rules">
+      <section class="panel" aria-labelledby="fit-h">
+        <div class="panel-head">
+          <h2 id="fit-h">Fit grade</h2>
+          <span class="meta">A-D, out of 100</span>
+        </div>
+        <div class="rule-group">
+          <h3>Weights <span class="num" id="w-total">Total 100</span></h3>
+          <p class="warning" id="w-warn" hidden>Weights total <span class="num" id="w-warn-n"></span>, not 100. Fit is calculated with these raw weights.</p>
+          <div id="weights"></div>
+          <p class="hint">ICP tier: A 100%, B 75%, C 50%, D 25%.<br>Persona: Strong 100%, Moderate 75%, Weak 50%, None 0%.<br>Grade bands: A 75-100, B 50-74, C 25-49, D 0-24.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="eng-h">
+        <div class="panel-head">
+          <h2 id="eng-h">Engagement score</h2>
+          <span class="meta">1-4</span>
+        </div>
+        <div class="rule-group">
+          <h3>Points per activity</h3>
+          <div id="points"></div>
+          <p class="hint">Score bands: 1 = 75+, 2 = 50-74, 3 = 25-49, 4 = 0-24.</p>
+        </div>
+        <div class="rule-group">
+          <label class="switch">
+            <span><b>Recency decay</b></span>
+            <input type="checkbox" id="decay">
+            <span class="track" aria-hidden="true"></span>
+          </label>
+          <ul class="bands" id="bands"></ul>
+        </div>
+        <div class="rule-group">
+          <h3>Intent surge multiplier</h3>
+          <div id="intent"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center -->
+    <main class="col col-center">
+      <section class="panel" aria-labelledby="mx-h">
+        <div class="panel-head">
+          <h2 id="mx-h">Grade × score matrix</h2>
+        </div>
+        <div class="panel-body">
+          <p class="mx-intro">Which grade × score combinations count as MQL? Click a cell to change the rule and watch acceptance move.</p>
+          <ul class="legend" aria-label="Legend">
+            <li><i class="sw sw-mql"></i>MQL (goes to Sales)</li>
+            <li><i class="sw sw-eng"></i>Engaged (nurture)</li>
+            <li><i class="sw sw-sus"></i>Suspect (no Sales touch)</li>
+          </ul>
+          <div class="mx-wrap">
+            <div class="matrix" id="matrix"></div>
+            <div class="pop" id="pop" role="menu" hidden></div>
+          </div>
+          <div class="mx-foot">
+            <span id="prospects"></span>
+            <span>Rows: fit grade. Columns: engagement score.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel leads" aria-labelledby="leads-h">
+        <div class="panel-head">
+          <h2 id="leads-h">Sample leads</h2>
+          <span class="meta">Select a lead to see why</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Company</th><th>Grade</th><th>Score</th><th>Stage</th><th>Routed to</th></tr>
+          </thead>
+          <tbody id="lead-rows"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- Right -->
+    <div class="col col-right">
+      <section class="panel" aria-labelledby="trace-h" id="trace-panel">
+        <div class="panel-head">
+          <h2 id="trace-h">Why this lead</h2>
+          <span class="meta">Step by step</span>
+        </div>
+        <div id="trace" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Tripti Shrivastava. Built with Claude Code. Sample data is fictional.</span>
+      <a href="index.html">Back to profile</a>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* ---------- Rule definitions ---------- */
+
+    var TIER_PCT = { A: 100, B: 75, C: 50, D: 25 };
+    var STRENGTH_PCT = { Strong: 100, Moderate: 75, Weak: 50, None: 0 };
+
+    var FIT_FACTORS = [
+      { key: "icp", label: "ICP tier (company fit)" },
+      { key: "ops", label: "Persona: Marketing/Sales Ops" },
+      { key: "dg",  label: "Persona: Demand Gen/Digital" },
+      { key: "it",  label: "Persona: IT/Data & Analytics" }
+    ];
+
+    var ACTIVITIES = [
+      { key: "handraise",    name: "Hand-raise", desc: "Meeting booked, demo or get-started form, analyst report, pricing or product page" },
+      { key: "webinar",      name: "Webinar or event attended" },
+      { key: "ondemand",     name: "On-demand viewed" },
+      { key: "content",      name: "Medium-value content", desc: "Case study, guide, product sheet" },
+      { key: "registration", name: "Event or webinar registration" },
+      { key: "light",        name: "Light touch", desc: "Chat started, booth scan, other forms, other content" },
+      { key: "web",          name: "Other web visits" },
+      { key: "click",        name: "Email click, link click, site search" },
+      { key: "open",         name: "Email open" },
+      { key: "zero",         name: "Careers page, unsubscribe" }
+    ];
+
+    var DECAY = [
+      { max: 29,       pct: 100, label: "Under 30 days" },
+      { max: 90,       pct: 75,  label: "30-90 days" },
+      { max: 180,      pct: 50,  label: "91-180 days" },
+      { max: 270,      pct: 25,  label: "181-270 days" },
+      { max: Infinity, pct: 0,   label: "271+ days" }
+    ];
+
+    var STAGE_OPTS = [
+      { stage: "MQL",     desc: "goes to Sales",  sw: "sw-mql" },
+      { stage: "Engaged", desc: "nurture",        sw: "sw-eng" },
+      { stage: "Suspect", desc: "no Sales touch", sw: "sw-sus" }
+    ];
+    var popCell = null; // id of the matrix cell whose popover is open
+    var GRADES = ["A", "B", "C", "D"];
+    var SCORES = [1, 2, 3, 4];
+
+    var DEFAULTS = {
+      weights: { icp: 75, ops: 10, dg: 10, it: 5 },
+      points: { handraise: 100, webinar: 70, ondemand: 50, content: 35, registration: 30, light: 15, web: 5, click: 3, open: 1, zero: 0 },
+      decayOn: true,
+      intent: { High: 1.5, Low: 1.25, None: 1.0 },
+      matrix: {
+        A1: "MQL", A2: "MQL", A3: "Engaged", A4: "Suspect",
+        B1: "MQL", B2: "MQL", B3: "Engaged", B4: "Suspect",
+        C1: "Engaged", C2: "Engaged", C3: "Engaged", C4: "Suspect",
+        D1: "Suspect", D2: "Suspect", D3: "Suspect", D4: "Suspect"
+      }
+    };
+
+    /* Territory (region x segment) → SDR pool, round robin */
+    var SDR_POOLS = {
+      "West|SMB": ["Kai Morgan", "Lucy Fenn"],
+      "West|Mid-Market": ["Jordan Reyes", "Avery Chen"],
+      "West|Enterprise": ["Noah Briggs", "Tessa Lund"],
+      "Central|SMB": ["Mia Torres", "Owen Hale"],
+      "Central|Mid-Market": ["Ella Novak", "Theo Grant"],
+      "Central|Enterprise": ["Zoe Kimura", "Liam Shaw"],
+      "East|SMB": ["Ava Sloane", "Eli Rowe"],
+      "East|Mid-Market": ["Ruby Dunn", "Max Ferro"],
+      "East|Enterprise": ["Ivy Marsh", "Leo Strand"]
+    };
+
+    /* ---------- Sample leads (all fictional) ---------- */
+    /* acts: t = activity type, l = label, d = days ago, n = count (default 1) */
+
+    var LEADS = [
+      { id: 1, name: "Dana Whitfield", title: "Director, Marketing Operations", company: "Northwind Foods",
+        region: "West", emp: 850, tier: "A", p: { ops: "Strong", dg: "Moderate", it: "Weak" }, intent: "None",
+        acts: [ { t: "handraise", l: "Demo request form", d: 12 }, { t: "webinar", l: "Webinar attended", d: 140 }, { t: "click", l: "Email click", d: 5 } ],
+        owner: null, opp: null, accept: true, reason: "Active project, budget approved",
+        note: "The clean case: strong fit and a recent hand-raise. New logo, so it goes to the territory's SDR round robin." },
+
+      { id: 2, name: "Marcus Bell", title: "VP, Demand Generation", company: "Acme Retail",
+        region: "Central", emp: 3200, tier: "A", p: { ops: "Weak", dg: "Strong", it: "None" }, intent: "None",
+        acts: [ { t: "ondemand", l: "On-demand webinar viewed", d: 20 }, { t: "click", l: "Email click", d: 8 }, { t: "open", l: "Email open", d: 3, n: 2 } ],
+        owner: "Morgan Ellis", opp: null, accept: false, reason: "Budget frozen until next fiscal year",
+        note: "Acme Retail is an existing account with an owner, so the MQL goes to that AE instead of the SDR round robin." },
+
+      { id: 3, name: "Priya Raman", title: "Sales Operations Manager", company: "Harborline Logistics",
+        region: "East", emp: 1200, tier: "B", p: { ops: "Strong", dg: "None", it: "Moderate" }, intent: "None",
+        acts: [ { t: "handraise", l: "Pricing page", d: 5 }, { t: "click", l: "Email click", d: 2 } ],
+        owner: "Casey Ng", opp: { name: "Harborline platform expansion", stage: "Stage 3, Proposal", owner: "Casey Ng" },
+        accept: null, reason: "",
+        note: "An open opportunity wins over every other rule. The opp owner gets the lead and an alert, because a pricing-page visit mid-deal is a signal." },
+
+      { id: 4, name: "Lena Ortiz", title: "Demand Generation Manager", company: "Fernhill Health",
+        region: "Central", emp: 600, tier: "B", p: { ops: "Weak", dg: "Moderate", it: "None" }, intent: "Low",
+        acts: [ { t: "registration", l: "Webinar registration", d: 10 }, { t: "web", l: "Web visit", d: 6 }, { t: "web", l: "Web visit", d: 14 }, { t: "click", l: "Email click", d: 4 } ],
+        owner: null, opp: null, accept: true, reason: "Evaluating vendors this quarter",
+        note: "Raw engagement is 43, a score of 3. Third-party intent surge (x1.25) lifts it to 53.75, a score of 2, which makes B2 an MQL. Sales accepts it." },
+
+      { id: 5, name: "Tom Hadley", title: "Marketing Operations Lead", company: "Copperleaf Insurance",
+        region: "East", emp: 5000, tier: "A", p: { ops: "Moderate", dg: "Strong", it: "Strong" }, intent: "None",
+        acts: [ { t: "handraise", l: "Meeting booked", d: 3 } ],
+        owner: null, opp: null, accept: false, reason: "Agency consultant researching for a client",
+        note: "Grade and score both look right. Sales still rejects it for a reason no scoring model can see." },
+
+      { id: 6, name: "Sam Kowalski", title: "Founder", company: "Pixelpine Studio",
+        region: "West", emp: 9, tier: "D", p: { ops: "None", dg: "None", it: "None" }, intent: "None",
+        acts: [ { t: "webinar", l: "Webinar attended", d: 8 }, { t: "ondemand", l: "On-demand webinar viewed", d: 15 }, { t: "content", l: "Guide downloaded", d: 20 }, { t: "light", l: "Chat started", d: 22 }, { t: "click", l: "Email click", d: 6, n: 4 } ],
+        owner: null, opp: null, accept: false, reason: "9-person design studio, outside the ICP",
+        note: "The key example. One of the most engaged leads in the set, but the company is far outside the ICP. Engagement-only scoring sends this to Sales. Grade x score keeps it in nurture." },
+
+      { id: 7, name: "Ravi Menon", title: "Marketing Coordinator", company: "Bluegate Dental",
+        region: "Central", emp: 140, tier: "C", p: { ops: "Moderate", dg: "None", it: "None" }, intent: "None",
+        acts: [ { t: "handraise", l: "Demo request form", d: 40 }, { t: "content", l: "Guide downloaded", d: 10 } ],
+        owner: null, opp: null, accept: false, reason: "Too small for the product, outside the ICP",
+        note: "A demo request from a weak-fit company. By default C1 is Engaged, not MQL. Make C1 an MQL and this lead goes to Sales, who reject it, so acceptance drops." },
+
+      { id: 8, name: "Helen Park", title: "Digital Marketing Specialist", company: "Saltmarsh Outfitters",
+        region: "West", emp: 180, tier: "C", p: { ops: "None", dg: "Strong", it: "None" }, intent: "None",
+        acts: [ { t: "webinar", l: "Webinar attended", d: 15 } ],
+        owner: null, opp: null, accept: false, reason: "Outside the ICP",
+        note: "Right persona, wrong company. Engaged, not MQL." },
+
+      { id: 9, name: "Omar Farouk", title: "IT Analyst", company: "Quillby Labs",
+        region: "East", emp: 25, tier: "D", p: { ops: "None", dg: "None", it: "Weak" }, intent: "None",
+        acts: [ { t: "ondemand", l: "On-demand webinar viewed", d: 10 }, { t: "light", l: "Chat started", d: 15 } ],
+        owner: null, opp: null, accept: false, reason: "Outside the ICP",
+        note: "Bad fit with moderate engagement. A Suspect, not worth a Sales touch." },
+
+      { id: 10, name: "Grace Liu", title: "Director, Revenue Operations", company: "Tidewater Credit Union",
+        region: "East", emp: 900, tier: "B", p: { ops: "Strong", dg: "Weak", it: "None" }, intent: "None",
+        acts: [ { t: "handraise", l: "Pricing page", d: 18 }, { t: "content", l: "Product sheet", d: 40 } ],
+        owner: null, opp: null, accept: false, reason: "Signed with another vendor last month",
+        note: "A correct MQL that Sales still rejects: the buyer had already chosen another vendor. Timing is invisible to scoring." },
+
+      { id: 11, name: "Nina Alvarez", title: "CMO", company: "Granite Peak Software",
+        region: "West", emp: 2400, tier: "A", p: { ops: "Strong", dg: "Strong", it: "Moderate" }, intent: "None",
+        acts: [ { t: "webinar", l: "Webinar attended", d: 300 }, { t: "handraise", l: "Product page", d: 285 }, { t: "open", l: "Email open", d: 20 } ],
+        owner: "Riley Brooks", opp: { name: "Granite Peak new business", stage: "Stage 2, Discovery", owner: "Riley Brooks" },
+        accept: null, reason: "",
+        note: "Perfect fit, no recent engagement: A4 is a Suspect. But her company has a live deal, so the opp owner is alerted anyway. A CMO may be on the buying committee." },
+
+      { id: 12, name: "Ben Carter", title: "Head of Growth", company: "Larkspur Media",
+        region: "Central", emp: 700, tier: "A", p: { ops: "None", dg: "Moderate", it: "Moderate" }, intent: "None",
+        acts: [ { t: "handraise", l: "Demo request form", d: 200 }, { t: "open", l: "Email open", d: 60 } ],
+        owner: null, opp: null, accept: false, reason: "Chose another vendor in the spring",
+        note: "A demo request from 200 days ago. Decay cuts it to 25 points, so the score drops from 1 to 3. Turn decay off and it becomes an MQL that Sales rejects." },
+
+      { id: 13, name: "Jess Moreau", title: "Data Analyst", company: "Brightwater Grocers",
+        region: "West", emp: 1500, tier: "B", p: { ops: "None", dg: "None", it: "Strong" }, intent: "None",
+        acts: [ { t: "zero", l: "Careers page visit", d: 9, n: 12 }, { t: "web", l: "Web visit", d: 9, n: 3 } ],
+        owner: null, opp: null, accept: false, reason: "Job seeker, not a buyer",
+        note: "Lots of visits, but careers pages score 0. Total engagement is 15, a score of 4." },
+
+      { id: 14, name: "Alan Reid", title: "Marketing Manager", company: "Oakridge Supply",
+        region: "Central", emp: 400, tier: "B", p: { ops: "None", dg: "Moderate", it: "None" }, intent: "None",
+        acts: [],
+        owner: null, opp: null, accept: false, reason: "No contact yet",
+        note: "Imported from a list with no activity. Zero engagement makes it a Prospect at any grade." },
+
+      { id: 15, name: "Kim Tran", title: "Marketing Associate", company: "Elmstead Hotels",
+        region: "East", emp: 160, tier: "C", p: { ops: "None", dg: "Weak", it: "None" }, intent: "None",
+        acts: [ { t: "ondemand", l: "On-demand webinar viewed", d: 12 }, { t: "click", l: "Email click", d: 7, n: 2 } ],
+        owner: "Drew Patel", opp: null, accept: false, reason: "No buying authority",
+        note: "Elmstead Hotels is an existing account. This lead is not an MQL, so it is linked to the account owner but stays in marketing nurture." }
+    ];
+
+    /* ---------- State ---------- */
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+    var state = clone(DEFAULTS);
+    var selectedId = 6;
+    var expandedId = null; // lead whose row shows its trace inline (narrow layouts only)
+
+    /* ---------- Helpers ---------- */
+
+    function fmt(n) {
+      var r = Math.round(n * 100) / 100;
+      return String(r);
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function segmentOf(emp) { return emp < 200 ? "SMB" : emp < 2000 ? "Mid-Market" : "Enterprise"; }
+    function decayFor(days) {
+      for (var i = 0; i < DECAY.length; i++) if (days <= DECAY[i].max) return DECAY[i];
+      return DECAY[DECAY.length - 1];
+    }
+    function gradeOf(fit) { return fit >= 75 ? "A" : fit >= 50 ? "B" : fit >= 25 ? "C" : "D"; }
+    function scoreOf(total) { return total >= 75 ? 1 : total >= 50 ? 2 : total >= 25 ? 3 : 4; }
+    var GRADE_BAND = { A: "75-100", B: "50-74", C: "25-49", D: "0-24" };
+    var SCORE_BAND = { 1: "75+", 2: "50-74", 3: "25-49", 4: "0-24" };
+    function weightTotal() { var w = state.weights; return w.icp + w.ops + w.dg + w.it; }
+    function actName(key) { for (var i = 0; i < ACTIVITIES.length; i++) if (ACTIVITIES[i].key === key) return ACTIVITIES[i].name; return key; }
+
+    /* ---------- Scoring ---------- */
+
+    function fitOf(lead) {
+      var w = state.weights;
+      var parts = [
+        { label: "ICP tier", level: "Tier " + lead.tier, pct: TIER_PCT[lead.tier], weight: w.icp },
+        { label: "Mkt/Sales Ops", level: lead.p.ops, pct: STRENGTH_PCT[lead.p.ops], weight: w.ops },
+        { label: "Demand Gen", level: lead.p.dg, pct: STRENGTH_PCT[lead.p.dg], weight: w.dg },
+        { label: "IT/Data", level: lead.p.it, pct: STRENGTH_PCT[lead.p.it], weight: w.it }
+      ];
+      var total = 0;
+      parts.forEach(function (p) { p.value = p.pct / 100 * p.weight; total += p.value; });
+      return { parts: parts, total: total };
+    }
+
+    function engagementOf(lead) {
+      var items = lead.acts.map(function (a) {
+        var n = a.n || 1;
+        var pts = state.points[a.t];
+        var band = decayFor(a.d);
+        var pct = state.decayOn ? band.pct : 100;
+        return { label: a.l, type: a.t, days: a.d, n: n, pts: pts, pct: pct, value: n * pts * pct / 100 };
+      });
+      var subtotal = items.reduce(function (s, i) { return s + i.value; }, 0);
+      var mult = state.intent[lead.intent];
+      return { items: items, subtotal: subtotal, mult: mult, total: subtotal * mult };
+    }
+
+    function evaluate() {
+      var rr = {};
+      return LEADS.map(function (lead) {
+        var fit = fitOf(lead);
+        var grade = gradeOf(fit.total);
+        var eng = engagementOf(lead);
+        var score = scoreOf(eng.total);
+        var cell = grade + score;
+        var stage = eng.total <= 0 ? "Prospect" : state.matrix[cell];
+        var route = routeOf(lead, stage, rr);
+        return { lead: lead, fit: fit, grade: grade, eng: eng, score: score, cell: cell, stage: stage, route: route, dealAttached: !!lead.opp };
+      });
+    }
+
+    /* ---------- Routing (first match wins) ---------- */
+
+    function routeOf(lead, stage, rr) {
+      var isMql = stage === "MQL";
+      var steps = [];
+      var result = null;
+
+      function add(name, status, why) { steps.push({ name: name, status: status, why: why }); }
+
+      // 1. Open opportunity, any stage
+      if (lead.opp) {
+        result = { short: lead.opp.owner, sub: "Opp owner", kind: "opp", alert: true };
+        add("Open opportunity on account", "match",
+          "“" + lead.opp.name + "” (" + lead.opp.stage + ") is open. Route to opp owner " + lead.opp.owner +
+          " and send an alert. This applies at any stage: anyone at an account with a live deal may be on the buying committee.");
+      } else {
+        add("Open opportunity on account", "no", "No open opportunity on this account.");
+      }
+
+      // 2. Existing account owner, MQL only
+      var linked = null;
+      if (result) {
+        add("Existing account owner", "skip", "Not checked: an earlier rule matched.");
+      } else if (lead.owner && isMql) {
+        result = { short: lead.owner, sub: "Account owner", kind: "account" };
+        add("Existing account owner", "match",
+          lead.company + " is an existing account owned by " + lead.owner + ". The lead is an MQL, so it goes to the account owner instead of round robin.");
+      } else if (lead.owner) {
+        linked = lead.owner;
+        add("Existing account owner", "no",
+          "Linked to account, owner: " + lead.owner + ". Not an MQL, so no Sales task: account owners only get leads that cleared the MQL bar. It stays in marketing nurture.");
+      } else {
+        add("Existing account owner", "no", "No existing account. This is a new logo.");
+      }
+
+      // 3. New-logo MQL → territory → SDR round robin
+      if (result) {
+        add("New-logo MQL → SDR round robin", "skip", "Not checked: an earlier rule matched.");
+      } else if (isMql) {
+        var seg = segmentOf(lead.emp);
+        var key = lead.region + "|" + seg;
+        var pool = SDR_POOLS[key];
+        var idx = rr[key] || 0;
+        var sdr = pool[idx % pool.length];
+        rr[key] = idx + 1;
+        result = { short: sdr, sub: "SDR, " + lead.region + " / " + seg, kind: "sdr" };
+        add("New-logo MQL → SDR round robin", "match",
+          "Territory " + lead.region + " / " + seg + " (" + lead.emp.toLocaleString("en-US") + " employees). Pool: " + pool.join(", ") +
+          ". Round robin turn " + (idx % pool.length + 1) + " of " + pool.length + " → " + sdr + ".");
+      } else {
+        add("New-logo MQL → SDR round robin", "no", "Not an MQL (stage: " + stage + ").");
+      }
+
+      // 4. Engaged → nurture track
+      if (result) {
+        add("Engaged → nurture track", "skip", "Not checked: an earlier rule matched.");
+      } else if (stage === "Engaged") {
+        result = { short: "Engaged nurture", sub: linked ? "Linked: " + linked : "Marketing", kind: "nurture" };
+        add("Engaged → nurture track", "match", "Stage is Engaged. Enrolled in the engaged nurture track, no Sales task.");
+      } else {
+        add("Engaged → nurture track", "no", "Stage is " + stage + ", not Engaged.");
+      }
+
+      // 5. Suspect / Prospect → marketing nurture
+      if (result) {
+        add("Suspect or Prospect → marketing nurture", "skip", "Not checked: an earlier rule matched.");
+      } else {
+        result = { short: "Marketing nurture", sub: linked ? "Linked: " + linked : "No Sales touch", kind: "marketing" };
+        add("Suspect or Prospect → marketing nurture", "match", "Stage is " + stage + ". Marketing nurture only, no Sales touch.");
+      }
+
+      result.steps = steps;
+      result.linked = linked;
+      return result;
+    }
+
+    /* ---------- Rendering: rules ---------- */
+
+    function buildRules() {
+      var wEl = document.getElementById("weights");
+      wEl.innerHTML = FIT_FACTORS.map(function (f) {
+        return '<div class="slider"><div class="slider-top"><label for="w-' + f.key + '">' + esc(f.label) +
+          '</label><span class="num" id="wv-' + f.key + '"></span></div>' +
+          '<input type="range" min="0" max="100" step="1" id="w-' + f.key + '" data-w="' + f.key + '"></div>';
+      }).join("");
+      wEl.addEventListener("input", function (e) {
+        var k = e.target.getAttribute("data-w");
+        if (!k) return;
+        state.weights[k] = Number(e.target.value);
+        render();
+      });
+
+      var pEl = document.getElementById("points");
+      pEl.innerHTML = ACTIVITIES.map(function (a) {
+        return '<div class="pt-row"><label class="pt-name" for="p-' + a.key + '">' + esc(a.name) +
+          (a.desc ? '<span class="pt-desc">' + esc(a.desc) + '</span>' : '') + '</label>' +
+          '<input type="number" min="0" max="500" step="1" inputmode="numeric" id="p-' + a.key + '" data-p="' + a.key + '"></div>';
+      }).join("");
+      pEl.addEventListener("input", function (e) {
+        var k = e.target.getAttribute("data-p");
+        if (!k) return;
+        var v = parseFloat(e.target.value);
+        state.points[k] = isNaN(v) || v < 0 ? 0 : v;
+        render();
+      });
+
+      document.getElementById("decay").addEventListener("change", function (e) {
+        state.decayOn = e.target.checked;
+        render();
+      });
+      document.getElementById("bands").innerHTML = DECAY.map(function (b) {
+        return '<li><span>' + b.label + '</span><span class="num">' + b.pct + '%</span></li>';
+      }).join("");
+
+      var iEl = document.getElementById("intent");
+      iEl.innerHTML = ["High", "Low", "None"].map(function (k) {
+        return '<div class="pt-row"><label class="pt-name" for="i-' + k + '">' + k + ' surge</label>' +
+          '<input type="number" min="0" max="5" step="0.05" inputmode="decimal" id="i-' + k + '" data-i="' + k + '"></div>';
+      }).join("");
+      iEl.addEventListener("input", function (e) {
+        var k = e.target.getAttribute("data-i");
+        if (!k) return;
+        var v = parseFloat(e.target.value);
+        state.intent[k] = isNaN(v) || v < 0 ? 0 : v;
+        render();
+      });
+    }
+
+    function syncInputs() {
+      FIT_FACTORS.forEach(function (f) { document.getElementById("w-" + f.key).value = state.weights[f.key]; });
+      ACTIVITIES.forEach(function (a) { document.getElementById("p-" + a.key).value = state.points[a.key]; });
+      ["High", "Low", "None"].forEach(function (k) { document.getElementById("i-" + k).value = state.intent[k]; });
+      document.getElementById("decay").checked = state.decayOn;
+    }
+
+    function renderRuleStatus() {
+      FIT_FACTORS.forEach(function (f) { document.getElementById("wv-" + f.key).textContent = state.weights[f.key]; });
+      var t = weightTotal();
+      var tEl = document.getElementById("w-total");
+      tEl.textContent = "Total " + t;
+      tEl.classList.toggle("warn", t !== 100);
+      document.getElementById("w-warn").hidden = t === 100;
+      document.getElementById("w-warn-n").textContent = t;
+      document.getElementById("bands").classList.toggle("off", !state.decayOn);
+      document.getElementById("try-decay").textContent = state.decayOn ? "Turn off decay" : "Turn decay back on";
+      document.getElementById("try-loosen").textContent = state.matrix.C1 === "MQL" ? "Restore the MQL rule" : "Loosen the MQL rule";
+    }
+
+    /* ---------- Rendering: matrix ---------- */
+
+    function renderMatrix(results, sel) {
+      var counts = {};
+      var prospects = 0;
+      results.forEach(function (r) {
+        if (r.stage === "Prospect") prospects++;
+        else counts[r.cell] = (counts[r.cell] || 0) + 1;
+      });
+      var html = '<div></div>';
+      SCORES.forEach(function (s) {
+        html += '<div class="mx-axis"><span><b>' + s + '</b>' + SCORE_BAND[s] + '</span></div>';
+      });
+      GRADES.forEach(function (g) {
+        html += '<div class="mx-axis"><b>' + g + '</b></div>';
+        SCORES.forEach(function (s) {
+          var id = g + s;
+          var st = state.matrix[id];
+          var n = counts[id] || 0;
+          var isSel = sel && sel.stage !== "Prospect" && sel.cell === id;
+          html += '<button type="button" class="cell st-' + st + (isSel ? " sel" : "") + '" data-cell="' + id + '" ' +
+            'aria-haspopup="menu" aria-controls="pop" aria-expanded="' + (popCell === id) + '" ' +
+            'aria-label="' + id + ': ' + st + ', ' + n + ' lead' + (n === 1 ? "" : "s") + '. Choose stage.">' +
+            '<span class="cell-top"><span class="cstage">' + st + '</span><span class="cid">' + id + '</span></span>' +
+            '<span class="ccount' + (n ? "" : " zero") + '">' + n + '</span></button>';
+        });
+      });
+      document.getElementById("matrix").innerHTML = html;
+      document.getElementById("prospects").innerHTML =
+        '<span class="chip chip-ghost">Prospect</span> Zero engagement, any grade: <span class="num">' + prospects + '</span> lead' + (prospects === 1 ? "" : "s");
+    }
+
+    /* ---------- Rendering: lead table ---------- */
+
+    function stageChip(stage) {
+      var cls = stage === "MQL" ? "chip-high" : stage === "Engaged" ? "chip-med" : stage === "Prospect" ? "chip-ghost" : "chip-neutral";
+      return '<span class="chip ' + cls + '">' + stage + '</span>';
+    }
+
+    var ROW_CARET = '<svg class="row-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
+    // Below 1280px the trace panel is hidden and the trace opens under its row instead
+    var narrowMQ = window.matchMedia("(max-width: 1279px)");
+    function isNarrow() { return narrowMQ.matches; }
+
+    function renderTable(results) {
+      var narrow = isNarrow();
+      document.getElementById("lead-rows").innerHTML = results.map(function (r) {
+        var l = r.lead;
+        var sel = l.id === selectedId;
+        var open = narrow && l.id === expandedId;
+        return '<tr data-id="' + l.id + '" tabindex="0" aria-selected="' + sel + '"' +
+          (narrow ? ' aria-expanded="' + open + '"' : '') + (sel ? ' class="sel"' : '') + '>' +
+          '<td class="lead-name">' + ROW_CARET + esc(l.name) + '</td>' +
+          '<td class="lead-co" data-label="Company">' + esc(l.company) + '</td>' +
+          '<td class="num" data-label="Grade">' + r.grade + '</td>' +
+          '<td class="num" data-label="Score">' + (r.stage === "Prospect" ? "-" : r.score) + '</td>' +
+          '<td data-label="Stage">' + stageChip(r.stage) + '</td>' +
+          '<td class="route-cell" data-label="Routed to">' + esc(r.route.short) +
+            (r.route.alert ? ' <span class="alert-dot">+ alert</span>' : '') +
+            '<span class="sub">' + esc(r.route.sub) + '</span></td>' +
+          '</tr>' +
+          (open ? '<tr class="trace-row"><td colspan="6"><div class="trace-inline" role="region" aria-label="Why ' + esc(l.name) + '">' +
+            traceHTML(r) + '</div></td></tr>' : '');
+      }).join("");
+    }
+
+    /* ---------- Rendering: trace ---------- */
+
+    function traceHTML(r) {
+      var l = r.lead;
+      var h = "";
+
+      h += '<div class="trace-head"><p class="who">' + esc(l.name) + '</p>' +
+        '<p class="what">' + esc(l.title) + ', ' + esc(l.company) + ' · ' + l.region + ' · ' + l.emp.toLocaleString("en-US") + ' employees</p>' +
+        '<div class="chips"><span class="chip chip-neutral">' + (r.stage === "Prospect" ? r.grade + " · no score" : r.cell) + '</span>' + stageChip(r.stage) +
+        (r.dealAttached ? '<span class="chip chip-med">Deal-attached</span>' : '') + '</div></div>';
+
+      h += '<ol class="steps">';
+
+      // 1. Fit
+      h += '<li class="step"><div><h3>Fit <span class="num">' + fmt(r.fit.total) + '</span> → Grade <span class="num">' + r.grade + '</span></h3><ul class="lines">';
+      r.fit.parts.forEach(function (p) {
+        h += '<li' + (p.value === 0 ? ' class="zero"' : '') + '><span class="l-name"><b>' + esc(p.label) + '</b> ' + esc(p.level) + '</span>' +
+          '<span class="l-calc">' + p.pct + '% × ' + p.weight + ' = ' + fmt(p.value) + '</span></li>';
+      });
+      h += '</ul><p class="total">Total ' + fmt(r.fit.total) + ' → <b>Grade ' + r.grade + '</b> (band ' + GRADE_BAND[r.grade] + ')</p>';
+      if (weightTotal() !== 100) h += '<p class="say warn">Weights total ' + weightTotal() + ', not 100, so this fit score is off scale.</p>';
+      h += '</div></li>';
+
+      // 2. Engagement
+      h += '<li class="step"><div><h3>Engagement <span class="num">' + fmt(r.eng.total) + '</span> → Score <span class="num">' + r.score + '</span></h3>';
+      if (!r.eng.items.length) {
+        h += '<p class="say">No recorded activity.</p>';
+      } else {
+        h += '<ul class="lines">';
+        r.eng.items.forEach(function (i) {
+          var count = i.n > 1 ? " ×" + i.n : "";
+          var calc = (i.n > 1 ? i.n + " × " : "") + i.pts + " × " + i.pct + "% = " + fmt(i.value);
+          h += '<li' + (i.value === 0 ? ' class="zero"' : '') + '><span class="l-name"><b>' + esc(i.label) + count + '</b> ' + i.days + 'd ago' +
+            (i.pts === 0 ? ' · 0 pts' : '') + (state.decayOn && i.pct === 0 && i.pts > 0 ? ' · fully decayed' : '') + '</span>' +
+            '<span class="l-calc">' + calc + '</span></li>';
+        });
+        h += '</ul>';
+      }
+      h += '<p class="total">' + fmt(r.eng.subtotal) + ' × intent ' + l.intent + ' ' + fmt(r.eng.mult) + ' = ' + fmt(r.eng.total) +
+        ' → <b>Score ' + r.score + '</b> (' + SCORE_BAND[r.score] + ')</p>';
+      if (!state.decayOn) h += '<p class="say">Recency decay is off: every activity counts at 100%, however old.</p>';
+      var rawScore = scoreOf(r.eng.subtotal);
+      if (r.eng.mult !== 1 && rawScore !== r.score) {
+        h += '<p class="say">Intent changed the score: ' + fmt(r.eng.subtotal) + ' alone would be a ' + rawScore + '.</p>';
+      }
+      h += '</div></li>';
+
+      // 3. Stage
+      h += '<li class="step"><div><h3>Stage: ' + r.stage + '</h3>';
+      if (r.stage === "Prospect") {
+        h += '<p class="say">No scored engagement (total 0) → <b>Prospect</b>, whatever the grade.</p>';
+      } else {
+        h += '<p class="say">Grade ' + r.grade + ' × Score ' + r.score + ' → matrix cell <span class="num">' + r.cell + '</span> → <b>' + r.stage + '</b>.</p>';
+        if (r.score <= 2 && r.stage !== "MQL") {
+          h += '<p class="say warn">Engagement is high (score ' + r.score + '), but grade ' + r.grade + ' keeps this lead out of MQL. Engagement-only scoring would have sent it to Sales.</p>';
+        }
+      }
+      h += '</div></li>';
+
+      // 4. Routing
+      h += '<li class="step"><div><h3>Routing → ' + esc(r.route.short) + (r.route.alert ? ' + alert' : '') + '</h3><ol class="rules-list">';
+      r.route.steps.forEach(function (s, i) {
+        var tag = s.status === "match" ? '<span class="tag tag-match">Match</span>' : s.status === "no" ? '<span class="tag tag-no">No</span>' : '<span class="tag tag-skip">Skip</span>';
+        h += '<li class="' + (s.status === "skip" ? "skipped" : "") + '">' + tag + '<div><span class="r-name">' + (i + 1) + '. ' + esc(s.name) + '</span>' +
+          (s.status === "skip" ? '' : '<span class="r-why">' + esc(s.why) + '</span>') + '</div></li>';
+      });
+      h += '</ol></div></li>';
+
+      // 5. Sales outcome
+      h += '<li class="step"><div><h3>Sales outcome</h3>';
+      if (r.dealAttached) {
+        h += '<p class="say"><b>Deal-attached:</b> counted with the opportunity, not as a new MQL. Left out of the acceptance rates at the top.</p>';
+      } else {
+        var engOnly = r.score <= 2 && r.stage !== "Prospect";
+        var gs = r.stage === "MQL";
+        h += '<p class="say">Hidden flag: Sales would <b>' + (l.accept ? "accept" : "reject") + '</b>. ' + esc(l.reason) + '.</p>';
+        h += '<ul class="lines" style="margin-top:6px">' +
+          '<li><span class="l-name">MQL under engagement-only</span><span class="l-calc">' + (engOnly ? "Yes" : "No") + '</span></li>' +
+          '<li><span class="l-name">MQL under grade × score</span><span class="l-calc">' + (gs ? "Yes" : "No") + '</span></li></ul>';
+      }
+      h += '</div></li></ol>';
+
+      h += '<p class="note"><span class="label">What this shows</span>' + esc(l.note) + '</p>';
+
+      return h;
+    }
+
+    /* ---------- Rendering: results bar ---------- */
+
+    var MODELS = [
+      { key: "a", test: function (r) { return r.score <= 2 && r.stage !== "Prospect"; } }, // Engagement-only
+      { key: "b", test: function (r) { return r.stage === "MQL"; } }                         // Grade x score
+    ];
+
+    function modelStats(results) {
+      var pool = results.filter(function (r) { return !r.dealAttached; });
+      var out = { excluded: results.length - pool.length };
+      MODELS.forEach(function (m) {
+        var mqls = pool.filter(m.test);
+        var acc = mqls.filter(function (r) { return r.lead.accept; }).length;
+        out[m.key] = { mqls: mqls.length, acc: acc, rate: mqls.length ? Math.round(acc / mqls.length * 100) : null };
+      });
+      return out;
+    }
+
+    function baselineStats() {
+      var saved = state;
+      state = clone(DEFAULTS);
+      var s = modelStats(evaluate());
+      state = saved;
+      return s;
+    }
+    var BASELINE = baselineStats();
+    var lastRates = {};
+
+    function pct(rate) { return rate === null ? "n/a" : rate + "%"; }
+
+    function renderResults(results) {
+      var s = modelStats(results);
+      var changed = JSON.stringify(state) !== JSON.stringify(DEFAULTS);
+      MODELS.forEach(function (m) {
+        var cur = s[m.key], base = BASELINE[m.key];
+        document.getElementById("r" + m.key + "-mql").textContent = cur.mqls;
+        document.getElementById("r" + m.key + "-acc").textContent = cur.acc;
+        document.getElementById("r" + m.key + "-compact").textContent = cur.acc + "/" + cur.mqls + " accepted ·";
+        var rateEl = document.getElementById("r" + m.key + "-rate");
+        rateEl.textContent = pct(cur.rate);
+        if (m.key in lastRates && lastRates[m.key] !== cur.rate) {
+          rateEl.classList.remove("flash");
+          void rateEl.offsetWidth; // restart the animation
+          rateEl.classList.add("flash");
+        }
+        lastRates[m.key] = cur.rate;
+
+        var deltaEl = document.getElementById("r" + m.key + "-delta");
+        deltaEl.hidden = !changed;
+        if (changed) {
+          // Desktop: "(default 40%)". Phones: "(was 40%)".
+          deltaEl.innerHTML = "(<span class=\"d-long\">default</span><span class=\"d-short\">was</span> " + pct(base.rate) + ")";
+        }
+      });
+      document.getElementById("results-note").textContent =
+        "Deal-attached leads (" + s.excluded + ") are counted with their opportunity, not in these rates.";
+    }
+
+    /* ---------- Main render ---------- */
+
+    function render() {
+      var results = evaluate();
+      var sel = results.filter(function (r) { return r.lead.id === selectedId; })[0];
+      renderRuleStatus();
+      renderMatrix(results, sel);
+      renderTable(results);
+      document.getElementById("trace").innerHTML = traceHTML(sel);
+      renderResults(results);
+    }
+
+    narrowMQ.addEventListener("change", render);
+
+    // Never scrolls. With highlight (the "Try this" prompts), expands the lead's row
+    // on narrow layouts and briefly marks its matrix cell and table row.
+    function select(id, highlight) {
+      selectedId = id;
+      if (highlight) expandedId = id;
+      render();
+      if (highlight) {
+        [document.querySelector(".cell.sel"), document.querySelector("#lead-rows tr.sel")].forEach(function (el) {
+          if (!el) return;
+          el.classList.remove("pulse");
+          void el.offsetWidth; // restart the animation
+          el.classList.add("pulse");
+        });
+      }
+    }
+
+    /* ---------- Events ---------- */
+
+    /* Matrix stage popover */
+
+    var pop = document.getElementById("pop");
+    var CHECK_SVG = '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+    function cellEl(id) { return document.querySelector('[data-cell="' + id + '"]'); }
+
+    var openingPop = false; // rebuilding options removes the focused one, which fires focusout
+
+    function openPop(id) {
+      openingPop = true;
+      var cell = cellEl(id);
+      var cur = state.matrix[id];
+      popCell = id;
+      pop.setAttribute("aria-label", "Stage for " + id);
+      pop.innerHTML = '<p class="label pop-head">Stage for ' + id + '</p>' + STAGE_OPTS.map(function (o) {
+        return '<button type="button" class="pop-opt" role="menuitemradio" aria-checked="' + (o.stage === cur) + '" data-stage="' + o.stage + '" tabindex="-1">' +
+          '<i class="sw ' + o.sw + '"></i><b>' + o.stage + '</b><span class="desc">' + o.desc + '</span>' + CHECK_SVG + '</button>';
+      }).join("");
+      pop.hidden = false;
+      var wrap = pop.parentNode;
+      var left = Math.min(cell.offsetLeft, wrap.clientWidth - pop.offsetWidth);
+      pop.style.left = Math.max(0, left) + "px";
+      pop.style.top = (cell.offsetTop + cell.offsetHeight + 4) + "px";
+      cell.setAttribute("aria-expanded", "true");
+      pop.querySelector('[aria-checked="true"]').focus();
+      openingPop = false;
+    }
+
+    function closePop(returnFocus) {
+      if (popCell === null) return;
+      var id = popCell;
+      popCell = null;
+      pop.hidden = true;
+      var cell = cellEl(id);
+      if (cell) {
+        cell.setAttribute("aria-expanded", "false");
+        if (returnFocus) cell.focus();
+      }
+    }
+
+    document.getElementById("matrix").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-cell]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-cell");
+      if (popCell === id) { closePop(true); return; }
+      closePop(false);
+      openPop(id);
+    });
+
+    pop.addEventListener("click", function (e) {
+      var opt = e.target.closest("[data-stage]");
+      if (!opt || popCell === null) return;
+      var id = popCell;
+      state.matrix[id] = opt.getAttribute("data-stage");
+      closePop(false);
+      render();
+      var cell = cellEl(id);
+      if (cell) cell.focus();
+    });
+
+    pop.addEventListener("keydown", function (e) {
+      var opts = Array.prototype.slice.call(pop.querySelectorAll(".pop-opt"));
+      var i = opts.indexOf(document.activeElement);
+      var next = null;
+      if (e.key === "ArrowDown") next = opts[(i + 1) % opts.length];
+      else if (e.key === "ArrowUp") next = opts[(i - 1 + opts.length) % opts.length];
+      else if (e.key === "Home") next = opts[0];
+      else if (e.key === "End") next = opts[opts.length - 1];
+      else if (e.key === "Tab") { e.preventDefault(); closePop(true); return; }
+      if (next) { e.preventDefault(); next.focus(); }
+    });
+
+    // Safari and iOS don't focus buttons on tap, so a tap on an option can blur
+    // the popover before its click fires. Ignore focus loss during a pointer press inside it.
+    var pressingPop = false;
+    pop.addEventListener("pointerdown", function () { pressingPop = true; });
+    document.addEventListener("pointerup", function () { setTimeout(function () { pressingPop = false; }, 0); });
+
+    // Close when focus leaves the popover for anything except its own cell
+    pop.addEventListener("focusout", function (e) {
+      var to = e.relatedTarget;
+      if (popCell === null || pressingPop || openingPop || (to &&(pop.contains(to) || to === cellEl(popCell)))) return;
+      closePop(false);
+    });
+
+    // Click or tap outside closes; the open cell itself toggles via its click handler
+    document.addEventListener("pointerdown", function (e) {
+      if (popCell === null) return;
+      if (pop.contains(e.target) || e.target.closest('[data-cell="' + popCell + '"]')) return;
+      closePop(false);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && popCell !== null) { e.preventDefault(); closePop(true); }
+    });
+
+    window.addEventListener("resize", function () { closePop(false); });
+
+    // Wide: select the lead. Narrow: also expand its row, or collapse it if already open.
+    function activateRow(id) {
+      if (isNarrow()) expandedId = expandedId === id ? null : id;
+      select(id);
+    }
+
+    var rows = document.getElementById("lead-rows");
+    rows.addEventListener("click", function (e) {
+      var tr = e.target.closest("tr[data-id]");
+      if (tr) activateRow(Number(tr.getAttribute("data-id")));
+    });
+    rows.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-id]");
+      if (!tr) return;
+      e.preventDefault();
+      var id = Number(tr.getAttribute("data-id"));
+      activateRow(id);
+      var again = document.querySelector('#lead-rows tr[data-id="' + id + '"]');
+      if (again) again.focus();
+    });
+
+    document.getElementById("reset").addEventListener("click", function () {
+      state = clone(DEFAULTS);
+      selectedId = 6;
+      expandedId = null;
+      syncInputs();
+      render();
+    });
+
+    document.getElementById("try-fit").addEventListener("click", function () { select(6, true); });
+    document.getElementById("try-decay").addEventListener("click", function () {
+      state.decayOn = !state.decayOn;
+      syncInputs();
+      select(12, true);
+    });
+    document.getElementById("try-intent").addEventListener("click", function () {
+      state.intent.Low = 1.0;
+      syncInputs();
+      select(4, true);
+    });
+    document.getElementById("try-loosen").addEventListener("click", function () {
+      state.matrix.C1 = state.matrix.C1 === "MQL" ? DEFAULTS.matrix.C1 : "MQL";
+      select(7, true);
+    });
+
+    buildRules();
+    syncInputs();
+    render();
+  })();
+  </script>
+</body>
+</html>

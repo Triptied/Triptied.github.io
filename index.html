@@ -402,6 +402,8 @@
     .task + .task { border-top: 1px solid var(--border); }
     .task svg { width: 16px; height: 16px; margin-top: 3px; color: var(--amber); }
     .task-title { margin: 0; font-weight: 600; font-size: 14px; }
+    .task-title a { color: var(--text); text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+    .task-title a:hover { color: var(--teal); text-decoration-color: currentColor; }
     .task-desc { margin: 2px 0 6px; font-size: 13px; color: var(--muted); }
 
     /* Footer */
@@ -721,15 +723,15 @@
       <section class="panel" aria-labelledby="tasks-h">
         <div class="panel-head">
           <h2 id="tasks-h">Open tasks</h2>
-          <span class="meta">2 in progress</span>
+          <span class="meta">1 live, 1 in progress</span>
         </div>
         <ul class="tasks">
           <li class="task">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             <div>
-              <p class="task-title">Lead Scoring &amp; Routing Simulator</p>
+              <p class="task-title"><a href="simulator.html">Lead Scoring &amp; Routing Simulator</a></p>
               <p class="task-desc">Test scoring rules and routing logic before changing production.</p>
-              <span class="chip chip-med">Coming soon</span>
+              <span class="chip chip-high">Live</span>
             </div>
           </li>
           <li class="task">
