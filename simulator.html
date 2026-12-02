@@ -344,7 +344,7 @@
     /* Matrix */
     .matrix {
       display: grid;
-      grid-template-columns: 28px repeat(4, minmax(0, 1fr));
+      grid-template-columns: 20px repeat(4, minmax(0, 1fr));
       gap: 6px;
     }
     .mx-axis {
@@ -358,12 +358,13 @@
     }
     .mx-axis b { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
     .cell {
+      position: relative;
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: space-between;
-      min-height: 66px;
-      padding: 8px 10px;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 5px;
+      min-height: 34px;
+      padding: 12px 8px 4px 10px; /* top padding keeps the label line clear of the corner id */
       border-radius: 6px;
       border: 1px solid var(--border);
       cursor: pointer;
@@ -371,17 +372,17 @@
       transition: border-color 0.15s ease;
     }
     .cell:hover { border-color: var(--border-strong); }
-    .cell .cid { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+    .cell .cid { position: absolute; top: 2px; right: 5px; font-family: var(--mono); font-size: 9px; line-height: 1.2; color: var(--faint); }
     .cell .cstage {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
     }
-    .cell .ccount { font-family: var(--mono); font-size: 18px; font-weight: 600; line-height: 1.1; }
+    .cell .ccount { font-family: var(--mono); font-size: 15px; font-weight: 600; line-height: 1.2; }
     .cell .ccount.zero { color: var(--faint); font-weight: 400; }
-    .cell-top { display: flex; justify-content: space-between; width: 100%; gap: 6px; }
+    .cell .cdeal { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; }
     .cell.st-MQL { background: var(--teal-bg); border-color: transparent; }
     .cell.st-MQL .cstage { color: var(--teal); }
     .cell.st-Engaged { background: var(--amber-bg); border-color: transparent; }
@@ -413,6 +414,24 @@
       margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
+    }
+    .deal-key { flex-basis: 100%; }
+    .deal-key[hidden] { display: none; }
+
+    /* Three-column layout: the trace column stays in view under the sticky results bar
+       and scrolls inside its panel. --bar-h is set from the bar's real height in JS. */
+    @media (min-width: 1280px) {
+      /* Bottom spacing lives inside the grid row, so the sticky column has room
+         to stay under the bar even when the page is scrolled to the footer. */
+      .sim { padding-bottom: 0; }
+      .col-rules, .col-center { margin-bottom: 40px; } /* not on .col-right: a sticky item's own margin counts against it */
+      .col-right { position: sticky; top: calc(var(--bar-h, 49px) + 16px); }
+      #trace-panel {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - var(--bar-h, 49px) - 90px);
+      }
+      #trace { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
     }
 
     /* Lead table */
@@ -690,9 +709,12 @@
       .res-b .res-rate { font-size: 16px; }
       .res-delta { font-size: 11.5px; }
       .leads tr.trace-row { padding: 0; }
-      .cell { min-height: 58px; padding: 6px 7px; }
+      /* Phones: stage on top, count and deal note below, so every cell has the same shape */
+      .cell { display: grid; grid-template-columns: auto 1fr; align-items: baseline; align-content: center; min-height: 44px; padding: 5px 6px; gap: 0 4px; }
+      .cell .cstage { grid-column: 1 / -1; }
       .cell .cstage { font-size: 9.5px; letter-spacing: 0.02em; }
-      .cell .ccount { font-size: 16px; }
+      .cell .ccount { font-size: 14px; }
+      .cell .cdeal { font-size: 9.5px; }
       .cell .cid { display: none; }
 
       .leads thead { display: none; }
@@ -843,6 +865,7 @@
           <div class="mx-foot">
             <span id="prospects"></span>
             <span>Rows: fit grade. Columns: engagement score.</span>
+            <span id="deal-key" class="deal-key"><span class="num">(1 deal)</span> = deal-attached lead, counted in the cell but not in the acceptance rates.</span>
           </div>
         </div>
       </section>
@@ -1273,11 +1296,14 @@
 
     function renderMatrix(results, sel) {
       var counts = {};
+      var deals = {}; // deal-attached leads per cell; they are left out of the results bar
       var prospects = 0;
       results.forEach(function (r) {
-        if (r.stage === "Prospect") prospects++;
-        else counts[r.cell] = (counts[r.cell] || 0) + 1;
+        if (r.stage === "Prospect") { prospects++; return; }
+        counts[r.cell] = (counts[r.cell] || 0) + 1;
+        if (r.dealAttached) deals[r.cell] = (deals[r.cell] || 0) + 1;
       });
+      function dealNote(d) { return d ? d + " deal" + (d === 1 ? "" : "s") : ""; }
       var html = '<div></div>';
       SCORES.forEach(function (s) {
         html += '<div class="mx-axis"><span><b>' + s + '</b>' + SCORE_BAND[s] + '</span></div>';
@@ -1288,17 +1314,22 @@
           var id = g + s;
           var st = state.matrix[id];
           var n = counts[id] || 0;
+          var d = deals[id] || 0;
           var isSel = sel && sel.stage !== "Prospect" && sel.cell === id;
           html += '<button type="button" class="cell st-' + st + (isSel ? " sel" : "") + '" data-cell="' + id + '" ' +
             'aria-haspopup="menu" aria-controls="pop" aria-expanded="' + (popCell === id) + '" ' +
-            'aria-label="' + id + ': ' + st + ', ' + n + ' lead' + (n === 1 ? "" : "s") + '. Choose stage.">' +
-            '<span class="cell-top"><span class="cstage">' + st + '</span><span class="cid">' + id + '</span></span>' +
-            '<span class="ccount' + (n ? "" : " zero") + '">' + n + '</span></button>';
+            'aria-label="' + id + ': ' + st + ', ' + n + ' lead' + (n === 1 ? "" : "s") + (d ? ', ' + dealNote(d) + '-attached' : '') + '. Choose stage.">' +
+            '<span class="cstage">' + st + '</span>' +
+            '<span class="ccount' + (n ? "" : " zero") + '">' + n + '</span>' +
+            (d ? '<span class="cdeal">(' + dealNote(d) + ')</span>' : '') +
+            '<span class="cid" aria-hidden="true">' + id + '</span></button>';
         });
       });
       document.getElementById("matrix").innerHTML = html;
       document.getElementById("prospects").innerHTML =
         '<span class="chip chip-ghost">Prospect</span> Zero engagement, any grade: <span class="num">' + prospects + '</span> lead' + (prospects === 1 ? "" : "s");
+      var totalDeals = Object.keys(deals).reduce(function (s, k) { return s + deals[k]; }, 0);
+      document.getElementById("deal-key").hidden = !totalDeals;
     }
 
     /* ---------- Rendering: lead table ---------- */
@@ -1489,9 +1520,23 @@
       renderRuleStatus();
       renderMatrix(results, sel);
       renderTable(results);
-      document.getElementById("trace").innerHTML = traceHTML(sel);
+      var traceEl = document.getElementById("trace");
+      traceEl.innerHTML = traceHTML(sel);
+      if (traceEl.getAttribute("data-id") !== String(selectedId)) {
+        traceEl.scrollTop = 0; // a newly selected lead starts at the top of its trace
+        traceEl.setAttribute("data-id", selectedId);
+      }
       renderResults(results);
     }
+
+    // Keep --bar-h in sync with the sticky results bar so the trace column sits just under it
+    var resultsBar = document.querySelector(".results");
+    function syncBarHeight() {
+      document.documentElement.style.setProperty("--bar-h", resultsBar.offsetHeight + "px");
+    }
+    if (window.ResizeObserver) new ResizeObserver(syncBarHeight).observe(resultsBar);
+    else window.addEventListener("resize", syncBarHeight);
+    syncBarHeight();
 
     narrowMQ.addEventListener("change", render);
 
