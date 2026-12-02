@@ -367,19 +367,47 @@
       padding: 12px 8px 4px 10px; /* top padding keeps the label line clear of the corner id */
       border-radius: 6px;
       border: 1px solid var(--border);
-      cursor: pointer;
       text-align: left;
       transition: border-color 0.15s ease;
     }
-    .cell:hover { border-color: var(--border-strong); }
+    .cell:has(.cfilter:not(:disabled)):hover { border-color: var(--border-strong); }
     .cell .cid { position: absolute; top: 2px; right: 5px; font-family: var(--mono); font-size: 9px; line-height: 1.2; color: var(--faint); }
+    /* Stage label: opens the stage picker. Sits above the filter button's overlay. */
     .cell .cstage {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      margin: -2px -4px;
+      padding: 2px 4px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
       font-family: var(--mono);
       font-size: 10.5px;
       font-weight: 600;
       letter-spacing: 0.02em;
       text-transform: uppercase;
+      cursor: pointer;
     }
+    .cell .cstage:hover, .cell .cstage[aria-expanded="true"] { background: var(--panel); box-shadow: inset 0 0 0 1px var(--border-strong); }
+    .cell .cstage .caret { font-size: 9px; opacity: 0.8; }
+    /* Rest of the cell: filters the lead table. Its ::after covers the whole cell. */
+    .cell .cfilter {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0 5px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .cell .cfilter::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+    .cell .cfilter:disabled { cursor: default; }
+    .cell .cfilter:focus-visible { outline: none; }
+    .cell .cfilter:focus-visible::after { outline: 2px solid var(--teal-bar); outline-offset: 2px; }
     .cell .ccount { font-family: var(--mono); font-size: 15px; font-weight: 600; line-height: 1.2; }
     .cell .ccount.zero { color: var(--faint); font-weight: 400; }
     .cell .cdeal { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; }
@@ -390,6 +418,19 @@
     .cell.st-Suspect { background: var(--panel-alt); }
     .cell.st-Suspect .cstage { color: var(--muted); }
     .cell.sel { box-shadow: 0 0 0 2px var(--teal-bar); }
+    .cell.filtered { box-shadow: 0 0 0 2px var(--teal); }
+    .filter-note {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--teal-bg);
+      font-size: 13px;
+    }
+    .filter-note[hidden] { display: none; }
+    .filter-note .link-btn { padding: 0; border: 0; background: transparent; color: var(--teal); text-decoration: underline; cursor: pointer; }
+    .leads tbody tr.empty-row td { padding: 14px 16px; color: var(--muted); cursor: auto; }
     .mx-intro { margin: 0 0 8px; font-size: 14px; }
     .legend {
       display: flex;
@@ -627,7 +668,6 @@
     .pop-opt .desc { color: var(--muted); white-space: nowrap; }
     .pop-opt .check { width: 14px; height: 14px; margin-left: auto; color: var(--teal); visibility: hidden; flex-shrink: 0; }
     .pop-opt[aria-checked="true"] .check { visibility: visible; }
-    .cell[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--border-strong); }
 
     /* Inline trace under the expanded row (below 1280px) */
     .row-caret { display: none; width: 14px; height: 14px; margin: 0 4px -2px -2px; color: var(--faint); transition: transform 0.15s ease; }
@@ -710,8 +750,8 @@
       .res-delta { font-size: 11.5px; }
       .leads tr.trace-row { padding: 0; }
       /* Phones: stage on top, count and deal note below, so every cell has the same shape */
-      .cell { display: grid; grid-template-columns: auto 1fr; align-items: baseline; align-content: center; min-height: 44px; padding: 5px 6px; gap: 0 4px; }
-      .cell .cstage { grid-column: 1 / -1; }
+      .cell { flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px; padding: 5px 6px; gap: 2px; }
+      .cell .cfilter { gap: 0 4px; }
       .cell .cstage { font-size: 9.5px; letter-spacing: 0.02em; }
       .cell .ccount { font-size: 14px; }
       .cell .cdeal { font-size: 9.5px; }
@@ -852,7 +892,7 @@
           <h2 id="mx-h">Grade × score matrix</h2>
         </div>
         <div class="panel-body">
-          <p class="mx-intro">Which grade × score combinations count as MQL? Click a cell to change the rule and watch acceptance move.</p>
+          <p class="mx-intro">Which grade × score combinations count as MQL? Click a stage label to change the rule and watch acceptance move. Click a cell to see its leads.</p>
           <ul class="legend" aria-label="Legend">
             <li><i class="sw sw-mql"></i>MQL (goes to Sales)</li>
             <li><i class="sw sw-eng"></i>Engaged (nurture)</li>
@@ -875,6 +915,7 @@
           <h2 id="leads-h">Sample leads</h2>
           <span class="meta">Select a lead to see why</span>
         </div>
+        <div class="filter-note" id="filter-note" aria-live="polite" hidden></div>
         <table>
           <thead>
             <tr><th>Name</th><th>Company</th><th>Grade</th><th>Score</th><th>Stage</th><th>Routed to</th></tr>
@@ -946,6 +987,7 @@
       { stage: "Suspect", desc: "no Sales touch", sw: "sw-sus" }
     ];
     var popCell = null; // id of the matrix cell whose popover is open
+    var filterCell = null; // id of the matrix cell the lead table is filtered to
     var GRADES = ["A", "B", "C", "D"];
     var SCORES = [1, 2, 3, 4];
 
@@ -1316,13 +1358,18 @@
           var n = counts[id] || 0;
           var d = deals[id] || 0;
           var isSel = sel && sel.stage !== "Prospect" && sel.cell === id;
-          html += '<button type="button" class="cell st-' + st + (isSel ? " sel" : "") + '" data-cell="' + id + '" ' +
-            'aria-haspopup="menu" aria-controls="pop" aria-expanded="' + (popCell === id) + '" ' +
-            'aria-label="' + id + ': ' + st + ', ' + n + ' lead' + (n === 1 ? "" : "s") + (d ? ', ' + dealNote(d) + '-attached' : '') + '. Choose stage.">' +
-            '<span class="cstage">' + st + '</span>' +
-            '<span class="ccount' + (n ? "" : " zero") + '">' + n + '</span>' +
-            (d ? '<span class="cdeal">(' + dealNote(d) + ')</span>' : '') +
-            '<span class="cid" aria-hidden="true">' + id + '</span></button>';
+          var isFiltered = filterCell === id;
+          html += '<div class="cell st-' + st + (isSel ? " sel" : "") + (isFiltered ? " filtered" : "") + '" data-cell="' + id + '">' +
+            '<button type="button" class="cstage" data-pick="' + id + '" aria-haspopup="menu" aria-controls="pop" ' +
+              'aria-expanded="' + (popCell === id) + '" aria-label="' + id + ' stage: ' + st + '. Change rule.">' +
+              st + '<span class="caret" aria-hidden="true">▾</span></button>' +
+            '<button type="button" class="cfilter" data-filter="' + id + '"' + (n ? '' : ' disabled') +
+              ' aria-pressed="' + isFiltered + '" aria-label="' + id + ': ' + n + ' lead' + (n === 1 ? "" : "s") +
+              (d ? ', ' + dealNote(d) + '-attached' : '') + (n ? '. Show in table.' : '') + '">' +
+              '<span class="ccount' + (n ? "" : " zero") + '">' + n + '</span>' +
+              (d ? '<span class="cdeal">(' + dealNote(d) + ')</span>' : '') +
+              '<span class="cid" aria-hidden="true">' + id + '</span></button>' +
+            '</div>';
         });
       });
       document.getElementById("matrix").innerHTML = html;
@@ -1345,8 +1392,25 @@
     var narrowMQ = window.matchMedia("(max-width: 1279px)");
     function isNarrow() { return narrowMQ.matches; }
 
+    function inCell(r, id) { return r.stage !== "Prospect" && r.cell === id; }
+
+    function renderFilterNote(results) {
+      var note = document.getElementById("filter-note");
+      note.hidden = filterCell === null;
+      if (filterCell === null) { note.innerHTML = ""; return; }
+      var n = results.filter(function (r) { return inCell(r, filterCell); }).length;
+      note.innerHTML = '<span>Showing <b class="num">' + filterCell + '</b> (' + n + ' lead' + (n === 1 ? "" : "s") + ')</span>' +
+        '<span aria-hidden="true">·</span><button type="button" class="link-btn" id="show-all">Show all</button>';
+    }
+
     function renderTable(results) {
       var narrow = isNarrow();
+      if (filterCell !== null) results = results.filter(function (r) { return inCell(r, filterCell); });
+      if (!results.length) {
+        document.getElementById("lead-rows").innerHTML =
+          '<tr class="empty-row"><td colspan="6">No leads land in ' + filterCell + ' with the current rules.</td></tr>';
+        return;
+      }
       document.getElementById("lead-rows").innerHTML = results.map(function (r) {
         var l = r.lead;
         var sel = l.id === selectedId;
@@ -1519,6 +1583,7 @@
       var sel = results.filter(function (r) { return r.lead.id === selectedId; })[0];
       renderRuleStatus();
       renderMatrix(results, sel);
+      renderFilterNote(results);
       renderTable(results);
       var traceEl = document.getElementById("trace");
       traceEl.innerHTML = traceHTML(sel);
@@ -1544,7 +1609,10 @@
     // on narrow layouts and briefly marks its matrix cell and table row.
     function select(id, highlight) {
       selectedId = id;
-      if (highlight) expandedId = id;
+      if (highlight) {
+        expandedId = id;
+        filterCell = null; // the prompts always show the full table
+      }
       render();
       if (highlight) {
         [document.querySelector(".cell.sel"), document.querySelector("#lead-rows tr.sel")].forEach(function (el) {
@@ -1564,6 +1632,8 @@
     var CHECK_SVG = '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
     function cellEl(id) { return document.querySelector('[data-cell="' + id + '"]'); }
+    function pickEl(id) { return document.querySelector('[data-pick="' + id + '"]'); }
+    function filterEl(id) { return document.querySelector('[data-filter="' + id + '"]'); }
 
     var openingPop = false; // rebuilding options removes the focused one, which fires focusout
 
@@ -1582,7 +1652,7 @@
       var left = Math.min(cell.offsetLeft, wrap.clientWidth - pop.offsetWidth);
       pop.style.left = Math.max(0, left) + "px";
       pop.style.top = (cell.offsetTop + cell.offsetHeight + 4) + "px";
-      cell.setAttribute("aria-expanded", "true");
+      pickEl(id).setAttribute("aria-expanded", "true");
       pop.querySelector('[aria-checked="true"]').focus();
       openingPop = false;
     }
@@ -1592,20 +1662,53 @@
       var id = popCell;
       popCell = null;
       pop.hidden = true;
-      var cell = cellEl(id);
-      if (cell) {
-        cell.setAttribute("aria-expanded", "false");
-        if (returnFocus) cell.focus();
+      var btn = pickEl(id);
+      if (btn) {
+        btn.setAttribute("aria-expanded", "false");
+        if (returnFocus) btn.focus();
       }
     }
 
+    // Stage label opens the picker; the rest of the cell filters the lead table
     document.getElementById("matrix").addEventListener("click", function (e) {
-      var btn = e.target.closest("[data-cell]");
-      if (!btn) return;
-      var id = btn.getAttribute("data-cell");
-      if (popCell === id) { closePop(true); return; }
+      var pick = e.target.closest("[data-pick]");
+      if (pick) {
+        var id = pick.getAttribute("data-pick");
+        if (popCell === id) { closePop(true); return; }
+        closePop(false);
+        openPop(id);
+        return;
+      }
+      var f = e.target.closest("[data-filter]");
+      if (f && !f.disabled) filterBy(f.getAttribute("data-filter"));
+    });
+
+    // Clicking the active cell again clears its filter
+    function filterBy(id) {
       closePop(false);
-      openPop(id);
+      if (filterCell === id) {
+        filterCell = null;
+        render();
+      } else {
+        filterCell = id;
+        var first = evaluate().filter(function (r) { return inCell(r, id); })[0];
+        if (first) {
+          selectedId = first.lead.id;
+          expandedId = first.lead.id;
+        }
+        render();
+      }
+      var again = filterEl(id);
+      if (again) again.focus({ preventScroll: true });
+    }
+
+    document.getElementById("filter-note").addEventListener("click", function (e) {
+      if (!e.target.closest("#show-all")) return;
+      var id = filterCell;
+      filterCell = null;
+      render();
+      var f = id && filterEl(id);
+      if (f) f.focus({ preventScroll: true });
     });
 
     pop.addEventListener("click", function (e) {
@@ -1615,8 +1718,8 @@
       state.matrix[id] = opt.getAttribute("data-stage");
       closePop(false);
       render();
-      var cell = cellEl(id);
-      if (cell) cell.focus();
+      var btn = pickEl(id);
+      if (btn) btn.focus({ preventScroll: true });
     });
 
     pop.addEventListener("keydown", function (e) {
@@ -1640,14 +1743,14 @@
     // Close when focus leaves the popover for anything except its own cell
     pop.addEventListener("focusout", function (e) {
       var to = e.relatedTarget;
-      if (popCell === null || pressingPop || openingPop || (to &&(pop.contains(to) || to === cellEl(popCell)))) return;
+      if (popCell === null || pressingPop || openingPop || (to && (pop.contains(to) || to === pickEl(popCell)))) return;
       closePop(false);
     });
 
     // Click or tap outside closes; the open cell itself toggles via its click handler
     document.addEventListener("pointerdown", function (e) {
       if (popCell === null) return;
-      if (pop.contains(e.target) || e.target.closest('[data-cell="' + popCell + '"]')) return;
+      if (pop.contains(e.target) || e.target.closest('[data-pick="' + popCell + '"]')) return;
       closePop(false);
     });
 
@@ -1683,6 +1786,7 @@
       state = clone(DEFAULTS);
       selectedId = 6;
       expandedId = null;
+      filterCell = null;
       syncInputs();
       render();
     });
