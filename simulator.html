@@ -340,6 +340,8 @@
     .bands { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; }
     .bands li { display: flex; justify-content: space-between; padding: 2px 0; color: var(--muted); }
     .bands.off li { text-decoration: line-through; color: var(--faint); }
+    .intent-rows { margin-top: 8px; }
+    .intent-rows.off .pt-row { opacity: 0.5; }
 
     /* Matrix */
     .matrix {
@@ -879,8 +881,12 @@
           <ul class="bands" id="bands"></ul>
         </div>
         <div class="rule-group">
-          <h3>Intent surge multiplier</h3>
-          <div id="intent"></div>
+          <label class="switch">
+            <span><b>Third-party intent surge</b></span>
+            <input type="checkbox" id="intent-on">
+            <span class="track" aria-hidden="true"></span>
+          </label>
+          <div id="intent" class="intent-rows"></div>
         </div>
       </section>
     </aside>
@@ -988,6 +994,7 @@
     ];
     var popCell = null; // id of the matrix cell whose popover is open
     var filterCell = null; // id of the matrix cell the lead table is filtered to
+    var loosenPrev = null; // C1's stage before "Loosen the MQL rule"; null when not loosened
     var GRADES = ["A", "B", "C", "D"];
     var SCORES = [1, 2, 3, 4];
 
@@ -995,6 +1002,7 @@
       weights: { icp: 75, ops: 10, dg: 10, it: 5 },
       points: { handraise: 100, webinar: 70, ondemand: 50, content: 35, registration: 30, light: 15, web: 5, click: 3, open: 1, zero: 0 },
       decayOn: true,
+      intentOn: true, // off counts every lead at 1.0 but keeps the multipliers below
       intent: { High: 1.5, Low: 1.25, None: 1.0 },
       matrix: {
         A1: "MQL", A2: "MQL", A3: "Engaged", A4: "Suspect",
@@ -1044,7 +1052,8 @@
         region: "Central", emp: 600, tier: "B", p: { ops: "Weak", dg: "Moderate", it: "None" }, intent: "Low",
         acts: [ { t: "registration", l: "Webinar registration", d: 10 }, { t: "web", l: "Web visit", d: 6 }, { t: "web", l: "Web visit", d: 14 }, { t: "click", l: "Email click", d: 4 } ],
         owner: null, opp: null, accept: true, reason: "Evaluating vendors this quarter",
-        note: "Raw engagement is 43, a score of 3. Third-party intent surge (x1.25) lifts it to 53.75, a score of 2, which makes B2 an MQL. Sales accepts it." },
+        note: "Raw engagement is 43, a score of 3. Third-party intent surge (x1.25) lifts it to 53.75, a score of 2, which makes B2 an MQL. Sales accepts it.",
+        noteNoBoost: "Without the intent boost, raw engagement of 43 stays a score of 3. B3 is Engaged, so a lead Sales would accept never reaches them. Add the boost back and it becomes a B2 MQL." },
 
       { id: 5, name: "Tom Hadley", title: "Marketing Operations Lead", company: "Copperleaf Insurance",
         region: "East", emp: 5000, tier: "A", p: { ops: "Moderate", dg: "Strong", it: "Strong" }, intent: "None",
@@ -1168,7 +1177,7 @@
         return { label: a.l, type: a.t, days: a.d, n: n, pts: pts, pct: pct, value: n * pts * pct / 100 };
       });
       var subtotal = items.reduce(function (s, i) { return s + i.value; }, 0);
-      var mult = state.intent[lead.intent];
+      var mult = state.intentOn ? state.intent[lead.intent] : 1;
       return { items: items, subtotal: subtotal, mult: mult, total: subtotal * mult };
     }
 
@@ -1312,12 +1321,24 @@
         state.intent[k] = isNaN(v) || v < 0 ? 0 : v;
         render();
       });
+      document.getElementById("intent-on").addEventListener("change", function (e) {
+        state.intentOn = e.target.checked;
+        syncInputs();
+        render();
+      });
     }
 
     function syncInputs() {
       FIT_FACTORS.forEach(function (f) { document.getElementById("w-" + f.key).value = state.weights[f.key]; });
       ACTIVITIES.forEach(function (a) { document.getElementById("p-" + a.key).value = state.points[a.key]; });
-      ["High", "Low", "None"].forEach(function (k) { document.getElementById("i-" + k).value = state.intent[k]; });
+      // Intent off: show 1.0 in disabled inputs; the stored values come back when it is on again
+      ["High", "Low", "None"].forEach(function (k) {
+        var el = document.getElementById("i-" + k);
+        el.value = state.intentOn ? state.intent[k] : "1.0";
+        el.disabled = !state.intentOn;
+      });
+      document.getElementById("intent").classList.toggle("off", !state.intentOn);
+      document.getElementById("intent-on").checked = state.intentOn;
       document.getElementById("decay").checked = state.decayOn;
     }
 
@@ -1331,7 +1352,8 @@
       document.getElementById("w-warn-n").textContent = t;
       document.getElementById("bands").classList.toggle("off", !state.decayOn);
       document.getElementById("try-decay").textContent = state.decayOn ? "Turn off decay" : "Turn decay back on";
-      document.getElementById("try-loosen").textContent = state.matrix.C1 === "MQL" ? "Restore the MQL rule" : "Loosen the MQL rule";
+      document.getElementById("try-intent").textContent = state.intentOn ? "Remove the intent boost" : "Add the intent boost back";
+      document.getElementById("try-loosen").textContent = loosenPrev !== null ? "Restore the MQL rule" : "Loosen the MQL rule";
     }
 
     /* ---------- Rendering: matrix ---------- */
@@ -1472,6 +1494,7 @@
       h += '<p class="total">' + fmt(r.eng.subtotal) + ' × intent ' + l.intent + ' ' + fmt(r.eng.mult) + ' = ' + fmt(r.eng.total) +
         ' → <b>Score ' + r.score + '</b> (' + SCORE_BAND[r.score] + ')</p>';
       if (!state.decayOn) h += '<p class="say">Recency decay is off: every activity counts at 100%, however old.</p>';
+      if (!state.intentOn && l.intent !== "None") h += '<p class="say">Intent surge is off: this lead\'s ' + l.intent + ' surge counts as 1.0.</p>';
       var rawScore = scoreOf(r.eng.subtotal);
       if (r.eng.mult !== 1 && rawScore !== r.score) {
         h += '<p class="say">Intent changed the score: ' + fmt(r.eng.subtotal) + ' alone would be a ' + rawScore + '.</p>';
@@ -1513,7 +1536,9 @@
       }
       h += '</div></li></ol>';
 
-      h += '<p class="note"><span class="label">What this shows</span>' + esc(l.note) + '</p>';
+      // A lead whose story depends on the intent boost gets a second note for when the boost is gone
+      var note = l.noteNoBoost && r.eng.mult === 1 ? l.noteNoBoost : l.note;
+      h += '<p class="note"><span class="label">What this shows</span>' + esc(note) + '</p>';
 
       return h;
     }
@@ -1716,6 +1741,7 @@
       if (!opt || popCell === null) return;
       var id = popCell;
       state.matrix[id] = opt.getAttribute("data-stage");
+      if (id === "C1") loosenPrev = null; // a direct edit replaces the prompt's change
       closePop(false);
       render();
       var btn = pickEl(id);
@@ -1787,6 +1813,7 @@
       selectedId = 6;
       expandedId = null;
       filterCell = null;
+      loosenPrev = null;
       syncInputs();
       render();
     });
@@ -1797,13 +1824,20 @@
       syncInputs();
       select(12, true);
     });
+    // Each prompt toggles only its own change and leaves other edits alone
     document.getElementById("try-intent").addEventListener("click", function () {
-      state.intent.Low = 1.0;
+      state.intentOn = !state.intentOn;
       syncInputs();
       select(4, true);
     });
     document.getElementById("try-loosen").addEventListener("click", function () {
-      state.matrix.C1 = state.matrix.C1 === "MQL" ? DEFAULTS.matrix.C1 : "MQL";
+      if (loosenPrev === null) {
+        loosenPrev = state.matrix.C1;
+        state.matrix.C1 = "MQL";
+      } else {
+        state.matrix.C1 = loosenPrev;
+        loosenPrev = null;
+      }
       select(7, true);
     });
 
