@@ -261,6 +261,7 @@
     .signal-title strong { color: var(--teal); font-variant-numeric: tabular-nums; }
     .signal-src { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
     .signal-type { font-family: var(--mono); font-size: 12px; color: var(--faint); white-space: nowrap; }
+    .signal-link { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 500; }
 
     /* Buying committee table */
     table { width: 100%; border-collapse: collapse; }
@@ -319,6 +320,8 @@
       font-size: 13px;
       font-weight: 500;
     }
+    .story-actions { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 18px 16px; }
+    .story-actions .story-ask { margin: 0; }
 
     /* Fit score */
     .score {
@@ -540,6 +543,7 @@
             <div>
               <p class="signal-title"><strong>2x</strong> Sales acceptance rate (20% → 40%)</p>
               <p class="signal-src">From redesigned qualification and shared criteria with Sales.</p>
+              <a class="signal-link" href="simulator.html">Try it in the simulator</a>
             </div>
             <span class="signal-type">Marketing ops</span>
           </li>
@@ -666,7 +670,10 @@
               <p>Sales acceptance doubled, from 20% to 40%.</p>
             </div>
           </div>
-          <a class="story-ask" href="mailto:shrivastava.tripti@gmail.com?subject=Case%20story%3A%20Rebuilding%20trust%20in%20marketing%20leads">Ask me how</a>
+          <div class="story-actions">
+            <a class="story-ask" href="simulator.html">Try it in the simulator</a>
+            <a class="story-ask" href="mailto:shrivastava.tripti@gmail.com?subject=Case%20story%3A%20Rebuilding%20trust%20in%20marketing%20leads">Ask me how</a>
+          </div>
         </details>
       </section>
     </main>
