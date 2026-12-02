@@ -1052,8 +1052,7 @@
         region: "Central", emp: 600, tier: "B", p: { ops: "Weak", dg: "Moderate", it: "None" }, intent: "Low",
         acts: [ { t: "registration", l: "Webinar registration", d: 10 }, { t: "web", l: "Web visit", d: 6 }, { t: "web", l: "Web visit", d: 14 }, { t: "click", l: "Email click", d: 4 } ],
         owner: null, opp: null, accept: true, reason: "Evaluating vendors this quarter",
-        note: "Raw engagement is 43, a score of 3. Third-party intent surge (x1.25) lifts it to 53.75, a score of 2, which makes B2 an MQL. Sales accepts it.",
-        noteNoBoost: "Without the intent boost, raw engagement of 43 stays a score of 3. B3 is Engaged, so a lead Sales would accept never reaches them. Add the boost back and it becomes a B2 MQL." },
+        note: "Raw engagement is 43, a score of 3. Third-party intent surge (x1.25) lifts it to 53.75, a score of 2, which makes B2 an MQL. Sales accepts it." },
 
       { id: 5, name: "Tom Hadley", title: "Marketing Operations Lead", company: "Copperleaf Insurance",
         region: "East", emp: 5000, tier: "A", p: { ops: "Moderate", dg: "Strong", it: "Strong" }, intent: "None",
@@ -1269,6 +1268,106 @@
       result.steps = steps;
       result.linked = linked;
       return result;
+    }
+
+    /* ---------- "What this shows" notes ----------
+       Each lead's note is written for the default rules. STORIES checks that the note
+       still matches the lead's current result; when a rule change breaks it, the note
+       is rebuilt from the current numbers or replaced by a plain description of
+       what now happens. */
+
+    function lower1(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+    function stageIs(stage) { return stage === "MQL" ? "an MQL" : stage === "Suspect" ? "a Suspect" : stage; }
+    function scored(r) { return r.stage !== "Prospect"; }
+
+    // Re-scores one lead with some state fields swapped, for "would become" claims
+    function scoreWith(lead, patch) {
+      var saved = state;
+      state = Object.assign(clone(state), patch);
+      var grade = gradeOf(fitOf(lead).total);
+      var eng = engagementOf(lead);
+      var score = scoreOf(eng.total);
+      var cell = grade + score;
+      var out = { score: score, cell: cell, stage: eng.total <= 0 ? "Prospect" : state.matrix[cell] };
+      state = saved;
+      return out;
+    }
+
+    function outcomeNote(r) {
+      var l = r.lead;
+      if (r.dealAttached) return "The open opportunity still routes it to the opp owner with an alert, and it is counted with the deal, not in the acceptance rates.";
+      if (r.stage === "MQL") return l.accept ? "Sales accepts it." : "Sales rejects it: " + lower1(l.reason) + ".";
+      return l.accept ? "Sales would accept this lead, but with these rules it never reaches them."
+                      : "Sales would reject it, so keeping it away from Sales is the right call.";
+    }
+
+    function genericNote(r) {
+      var where = scored(r) ? "With the current rules this lead lands in " + r.cell + ", which is " + stageIs(r.stage) + "."
+                            : "No scored engagement, so it is a Prospect.";
+      return where + " " + outcomeNote(r);
+    }
+
+    // Return the note text when the lead's story holds, or null to use genericNote
+    var STORIES = {
+      1: function (r) { return r.stage === "MQL" && r.grade === "A" ? r.lead.note : null; },
+      2: function (r) { return r.stage === "MQL" ? r.lead.note : null; },
+      3: function (r) { return r.lead.note; }, // the open-opp rule applies at any stage
+      4: function (r) {
+        var raw = scoreOf(r.eng.subtotal);
+        if (r.eng.mult > 1 && raw !== r.score && r.stage === "MQL") {
+          return "Raw engagement is " + fmt(r.eng.subtotal) + ", a score of " + raw + ". Third-party intent surge (x" + fmt(r.eng.mult) +
+            ") lifts it to " + fmt(r.eng.total) + ", a score of " + r.score + ", which makes " + r.cell + " an MQL. Sales accepts it.";
+        }
+        if (r.eng.mult === 1 && scored(r) && r.stage !== "MQL") {
+          var m = state.intent.Low > 1 ? state.intent.Low : DEFAULTS.intent.Low;
+          var boosted = scoreWith(r.lead, { intentOn: true, intent: Object.assign({}, state.intent, { Low: m }) });
+          return "Without the intent boost, raw engagement of " + fmt(r.eng.subtotal) + " stays a score of " + r.score + ". " +
+            r.cell + " is " + stageIs(r.stage) + ", so a lead Sales would accept never reaches them." +
+            (boosted.stage === "MQL" ? " With the x" + fmt(m) + " boost it would be a " + boosted.cell + " MQL." : "");
+        }
+        return null;
+      },
+      5: function (r) { return r.stage === "MQL" ? r.lead.note : null; },
+      6: function (r) { return r.score <= 2 && scored(r) && r.stage !== "MQL" ? r.lead.note : null; },
+      7: function (r) {
+        if (!scored(r)) return null;
+        if (r.stage === "MQL") return "A demo request from a weak-fit company. " + r.cell + " is set to MQL, so this lead goes to Sales, who reject it, and acceptance drops.";
+        return "A demo request from a weak-fit company. " + r.cell + " is " + stageIs(r.stage) + ", not MQL. Make " + r.cell +
+          " an MQL and this lead goes to Sales, who reject it, so acceptance drops.";
+      },
+      8: function (r) { return scored(r) && r.stage !== "MQL" ? "Right persona, wrong company. " + r.stage + ", not MQL." : null; },
+      9: function (r) { return r.stage === "Suspect" ? r.lead.note : null; },
+      10: function (r) { return r.stage === "MQL" ? r.lead.note : null; },
+      11: function (r) {
+        if (r.stage === "MQL") return "With these rules " + r.cell + " is an MQL. Her company has a live deal, so the lead goes to the opp owner with an alert and is counted with the deal, not as a new MQL.";
+        if (!scored(r) || r.grade !== "A") return null;
+        return "Perfect fit, little recent engagement: " + r.cell + " is " + stageIs(r.stage) +
+          ". But her company has a live deal, so the opp owner is alerted anyway. A CMO may be on the buying committee.";
+      },
+      12: function (r) {
+        if (!scored(r)) return null;
+        if (state.decayOn && r.stage !== "MQL") {
+          var off = scoreWith(r.lead, { decayOn: false });
+          return "A demo request from 200 days ago. Decay cuts it to " + fmt(r.eng.items[0].value) + " points" +
+            (off.score !== r.score ? ", so the score drops from " + off.score + " to " + r.score : "") + "." +
+            (off.stage === "MQL" ? " Turn decay off and it becomes an MQL that Sales rejects." : "");
+        }
+        if (!state.decayOn && r.stage === "MQL") {
+          return "Decay is off, so a demo request from 200 days ago counts in full and " + r.cell + " is an MQL. Sales rejects it: the buyer chose another vendor in the spring. Decay keeps stale interest like this away from Sales.";
+        }
+        return null;
+      },
+      13: function (r) {
+        if (state.points.zero !== 0 || !scored(r) || r.stage === "MQL") return null;
+        return "Lots of visits, but careers pages score 0. Total engagement is " + fmt(r.eng.total) + ", a score of " + r.score + ".";
+      },
+      14: function (r) { return scored(r) ? null : r.lead.note; },
+      15: function (r) { return scored(r) && r.stage !== "MQL" ? r.lead.note : null; }
+    };
+
+    function noteFor(r) {
+      var story = STORIES[r.lead.id];
+      return (story && story(r)) || genericNote(r);
     }
 
     /* ---------- Rendering: rules ---------- */
@@ -1536,9 +1635,7 @@
       }
       h += '</div></li></ol>';
 
-      // A lead whose story depends on the intent boost gets a second note for when the boost is gone
-      var note = l.noteNoBoost && r.eng.mult === 1 ? l.noteNoBoost : l.note;
-      h += '<p class="note"><span class="label">What this shows</span>' + esc(note) + '</p>';
+      h += '<p class="note"><span class="label">What this shows</span>' + esc(noteFor(r)) + '</p>';
 
       return h;
     }
