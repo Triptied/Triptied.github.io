@@ -125,14 +125,22 @@
 
   <main class="wrap">
     <section class="panel" aria-labelledby="see-h">
-      <div class="panel-head"><h2 id="see-h">See it in action</h2><span class="meta">Sample output</span></div>
+      <div class="panel-head"><h2 id="see-h">Sample run</h2><span class="meta">Public sources only</span></div>
       <div class="panel-body">
-        <p>Sample run on <strong>Vita Coco</strong>, using public sources only. The seller, <strong>Cartlight</strong>, is fictional: a commerce analytics and retail media software company, modeled on the category I know.</p>
+        <p>The skill runs in my Claude account, so this page shows a sample run on <strong>Vita Coco</strong>. The seller, <strong>Cartlight</strong>, is fictional: a commerce analytics and retail media software company, modeled on the category I know.</p>
         <div class="actions">
           <a class="btn btn-primary" href="account-brief-sample.html">Read the sample brief</a>
           <a class="btn btn-secondary" href="account-brief-landing-sample.html">See the landing page draft</a>
           <a class="btn btn-secondary" href="skills/account-research-brief/SKILL.md">Read the skill</a>
         </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="try-h">
+      <div class="panel-head"><h2 id="try-h">Try it on your company</h2></div>
+      <div class="panel-body">
+        <p>Send me a company name and I'll run the skill and send you the brief.</p>
+        <div class="actions"><a class="btn btn-primary" href="mailto:shrivastava.tripti@gmail.com?subject=Account%20brief%20request&amp;body=Company%3A%20">Email me a company</a></div>
       </div>
     </section>
 
@@ -151,16 +159,6 @@
       <div class="table-wrap"><table><thead><tr><th>Decision</th><th>Why</th></tr></thead><tbody><tr><td><strong>Tier 1 accounts only</strong></td><td>A landing page costs web dev time. The skill asks why the account qualifies (intent plus ACV) and flags it when that isn't confirmed.</td></tr><tr><td><strong>One page first, details on demand</strong></td><td>AEs read a brief five minutes before a call. Everything else is one click away, not in the way.</td></tr><tr><td><strong>Facts and hypotheses kept apart</strong></td><td>Every fact has a source and date. Anything inferred is labeled Hypothesis, so the AE knows what to test in discovery.</td></tr><tr><td><strong>One brand per brief</strong></td><td>For multi-brand companies, the skill picks the brand with the best fit and strongest trigger, and says why.</td></tr><tr><td><strong>Handles private companies</strong></td><td>No earnings calls? It switches to trade press, deal coverage, retailer listings and job posts, and labels old figures with their year.</td></tr><tr><td><strong>Internal notes never reach the customer</strong></td><td>Call and CRM notes appear only in an internal section. Never on the landing page, never in emails.</td></tr><tr><td><strong>Sensitive moves stay off the page</strong></td><td>Price increases, margin pressure or layoffs are for the AE conversation. The landing page speaks in general terms and never uses the account's branding.</td></tr><tr><td><strong>Emails under 120 words, one ask</strong></td><td>Each opens with the account's situation, not the seller. The follow-up brings a new angle instead of "just bumping this."</td></tr></tbody></table></div>
     </section>
 
-    <section class="panel" aria-labelledby="learn-h">
-      <div class="panel-head"><h2 id="learn-h">What I learned building it</h2></div>
-      <div class="panel-body">
-        <ol class="steps">
-          <li><p><strong>Test on the hard case.</strong> My first run was on a private company. It exposed that the skill assumed earnings calls, so I added rules for private companies.</p></li>
-          <li><p><strong>Critique the output like the AE would.</strong> The first version was too long to be a one-sheeter and gave the AE no messages to send. Both are fixed.</p></li>
-          <li><p><strong>Name it for what it is.</strong> It's account research for Tier 1 accounts, not a full ABM program. The 1:few motion is a different tool.</p></li>
-        </ol>
-      </div>
-    </section>
   </main>
   <footer>
     <div class="wrap">Built with Claude. Sample uses public sources only; the seller is fictional. &copy; 2026 Tripti Shrivastava.</div>
