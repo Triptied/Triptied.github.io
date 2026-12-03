@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Research Brief (Claude skill) | Tripti Shrivastava</title>
+  <meta name="description" content="A Claude skill that turns a high-intent, high-ACV target account into a one-page brief, email drafts and a landing page draft.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --app: #f3f4f6; --panel: #ffffff; --panel-alt: #f9fafb; --text: #0f1f3d; --muted: #5b6678; --faint: #8a94a6;
+      --border: #e3e6eb; --border-strong: #cfd5de; --navy: #13294b; --teal: #0f766e; --teal-bg: #e6f5f3; --teal-bar: #14b8a6;
+      --amber: #92400e; --amber-bg: #fef3e2; --on-primary: #ffffff; --primary: #0f766e; --primary-hover: #0b5f59;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --radius: 8px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --app: #0a1222; --panel: #111c31; --panel-alt: #0e182b; --text: #e6ecf5; --muted: #a2afc4; --faint: #7483a0;
+        --border: #1f2d47; --border-strong: #2c3d5d; --navy: #e6ecf5; --teal: #5eead4; --teal-bg: rgba(45, 212, 191, 0.12);
+        --teal-bar: #2dd4bf; --amber: #fbbf24; --amber-bg: rgba(251, 191, 36, 0.12); --on-primary: #04211e; --primary: #2dd4bf; --primary-hover: #5eead4;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.55; color: var(--text); background: var(--app); -webkit-font-smoothing: antialiased; }
+    a { color: var(--teal); }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--teal-bar); outline-offset: 2px; border-radius: 4px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    .topbar { background: var(--panel); border-bottom: 1px solid var(--border); }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; font-size: 13px; }
+    .crumbs { display: flex; align-items: center; gap: 8px; color: var(--muted); min-width: 0; white-space: nowrap; overflow: hidden; }
+    .crumbs a { color: var(--muted); text-decoration: none; }
+    .crumbs a:hover { color: var(--teal); }
+    .crumbs span:last-child { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+    .crumbs .sep { color: var(--faint); }
+    .back { font-family: var(--mono); font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; text-decoration: none; white-space: nowrap; }
+    .back:hover { color: var(--teal); border-color: var(--teal-bar); }
+    .hero { background: var(--panel); border-bottom: 1px solid var(--border); padding: 28px 0; }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; color: var(--navy); }
+    .hero p { margin: 0; color: var(--muted); max-width: 720px; }
+    .hero .chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    main.wrap { display: grid; gap: 20px; padding-top: 20px; padding-bottom: 40px; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .panel-head h2 { margin: 0; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .panel-head .meta { font-size: 12px; color: var(--muted); }
+    .panel-body { padding: 18px; }
+    .panel-body > :first-child { margin-top: 0; }
+    .panel-body > :last-child { margin-bottom: 0; }
+    .label { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin: 0 0 4px; }
+    .chip { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+    .chip-high { background: var(--teal-bg); color: var(--teal); }
+    .chip-med { background: var(--amber-bg); color: var(--amber); }
+    .chip-neutral { background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border); }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+    .grid2 > div { padding: 16px 18px; }
+    .grid2 > div:nth-child(even) { border-left: 1px solid var(--border); }
+    .grid2 > div:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .grid2 p { margin: 0; }
+    ul.clean, ol.clean { margin: 0; padding-left: 20px; }
+    ul.clean li, ol.clean li { margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 14px; vertical-align: top; font-size: 14px; }
+    th { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); background: var(--panel-alt); border-bottom: 1px solid var(--border); }
+    td { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+    details.more { border-top: 1px solid var(--border); }
+    details.more:first-of-type { border-top: 0; }
+    details.more summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px 18px; font-weight: 600; }
+    details.more summary::-webkit-details-marker { display: none; }
+    details.more summary:hover { background: var(--panel-alt); }
+    .caret { width: 16px; height: 16px; color: var(--faint); transition: transform 0.15s ease; flex-shrink: 0; }
+    details.more[open] > summary .caret { transform: rotate(90deg); }
+    details.more .inner { padding: 0 18px 18px; }
+    details.more .inner > :first-child { margin-top: 0; }
+    .email { border: 1px solid var(--border); border-radius: 6px; background: var(--panel-alt); padding: 14px 16px; margin-top: 12px; }
+    .email .subj { font-weight: 600; margin: 0 0 8px; }
+    .email p { margin: 0 0 8px; font-size: 14px; }
+    .email p:last-child { margin-bottom: 0; }
+    .note { font-size: 13px; color: var(--muted); }
+    .callout { border-left: 3px solid var(--teal-bar); background: var(--teal-bg); padding: 12px 14px; border-radius: 4px; }
+    .callout p { margin: 0; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--panel); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--teal-bar); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 8px 0; }
+    .steps li::before { content: counter(s); width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--muted); }
+    .steps p { margin: 0; }
+    footer { border-top: 1px solid var(--border); background: var(--panel); font-size: 13px; color: var(--muted); }
+    footer .wrap { padding-top: 18px; padding-bottom: 18px; }
+    @media (max-width: 700px) {
+      .wrap { padding: 0 16px; }
+      .grid2 { grid-template-columns: 1fr; }
+      .grid2 > div:nth-child(even) { border-left: 0; }
+      .grid2 > div + div { border-top: 1px solid var(--border); }
+      .crumbs .hide-sm { display: none; }
+      .hero h1 { font-size: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .caret { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a class="hide-sm" href="index.html">Tripti Shrivastava</a><span class="sep hide-sm">/</span><span>Projects</span><span class="sep">/</span><span>Account Research Brief</span></nav>
+      <a class="back" href="index.html">&larr; Back to profile</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Account Research Brief</h1>
+      <p>A Claude skill I built that turns one Tier 1 account into a one-page brief for the AE, four email drafts and a landing page draft for the web team. It's how I'd prepare Sales for the few accounts worth 1:1 effort.</p>
+      <div class="chips"><span class="chip chip-high">Live</span><span class="chip chip-neutral">Claude skill</span><span class="chip chip-neutral">ABM</span><span class="chip chip-neutral">Sales enablement</span></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="see-h">
+      <div class="panel-head"><h2 id="see-h">See it in action</h2><span class="meta">Sample output</span></div>
+      <div class="panel-body">
+        <p>Sample run on <strong>Vita Coco</strong>, using public sources only. The seller, <strong>Cartlight</strong>, is fictional: a commerce analytics and retail media software company, modeled on the category I know.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="account-brief-sample.html">Read the sample brief</a>
+          <a class="btn btn-secondary" href="account-brief-landing-sample.html">See the landing page draft</a>
+          <a class="btn btn-secondary" href="skills/account-research-brief/SKILL.md">Read the skill</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="how-h">
+      <div class="panel-head"><h2 id="how-h">How it works</h2><span class="meta">Input to output</span></div>
+      <div class="grid2">
+        <div><p class="label">Input</p><p>Company name, seller profile, and why the account qualifies (intent signals and estimated ACV). Optional: engagement by persona, call notes, CRM notes.</p></div>
+        <div><p class="label">Research</p><p>Earnings calls, filings, news, leadership changes, job postings, retailer listings and competitors. Every fact gets a source and a date.</p></div>
+        <div><p class="label">Brief</p><p>Page one fits one page: the angle, why now, the first move, three questions, the top objection. Full research sits below, one click away.</p></div>
+        <div><p class="label">Outreach</p><p>Four email drafts, a 30/60-day play with exit criteria, and a landing page draft with a handoff brief for the web developer.</p></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="dec-h">
+      <div class="panel-head"><h2 id="dec-h">Design decisions</h2><span class="meta">What I chose and why</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Decision</th><th>Why</th></tr></thead><tbody><tr><td><strong>Tier 1 accounts only</strong></td><td>A landing page costs web dev time. The skill asks why the account qualifies (intent plus ACV) and flags it when that isn't confirmed.</td></tr><tr><td><strong>One page first, details on demand</strong></td><td>AEs read a brief five minutes before a call. Everything else is one click away, not in the way.</td></tr><tr><td><strong>Facts and hypotheses kept apart</strong></td><td>Every fact has a source and date. Anything inferred is labeled Hypothesis, so the AE knows what to test in discovery.</td></tr><tr><td><strong>One brand per brief</strong></td><td>For multi-brand companies, the skill picks the brand with the best fit and strongest trigger, and says why.</td></tr><tr><td><strong>Handles private companies</strong></td><td>No earnings calls? It switches to trade press, deal coverage, retailer listings and job posts, and labels old figures with their year.</td></tr><tr><td><strong>Internal notes never reach the customer</strong></td><td>Call and CRM notes appear only in an internal section. Never on the landing page, never in emails.</td></tr><tr><td><strong>Sensitive moves stay off the page</strong></td><td>Price increases, margin pressure or layoffs are for the AE conversation. The landing page speaks in general terms and never uses the account's branding.</td></tr><tr><td><strong>Emails under 120 words, one ask</strong></td><td>Each opens with the account's situation, not the seller. The follow-up brings a new angle instead of "just bumping this."</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="learn-h">
+      <div class="panel-head"><h2 id="learn-h">What I learned building it</h2></div>
+      <div class="panel-body">
+        <ol class="steps">
+          <li><p><strong>Test on the hard case.</strong> My first run was on a private company. It exposed that the skill assumed earnings calls, so I added rules for private companies.</p></li>
+          <li><p><strong>Critique the output like the AE would.</strong> The first version was too long to be a one-sheeter and gave the AE no messages to send. Both are fixed.</p></li>
+          <li><p><strong>Name it for what it is.</strong> It's account research for Tier 1 accounts, not a full ABM program. The 1:few motion is a different tool.</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">Built with Claude. Sample uses public sources only; the seller is fictional. &copy; 2026 Tripti Shrivastava.</div>
+  </footer>
+</body>
+</html>

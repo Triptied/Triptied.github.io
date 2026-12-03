@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sample account brief: Vita Coco | Tripti Shrivastava</title>
+  <meta name="description" content="Sample output of the Account Research Brief skill: a one-page brief, details, play and email drafts for Vita Coco.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --app: #f3f4f6; --panel: #ffffff; --panel-alt: #f9fafb; --text: #0f1f3d; --muted: #5b6678; --faint: #8a94a6;
+      --border: #e3e6eb; --border-strong: #cfd5de; --navy: #13294b; --teal: #0f766e; --teal-bg: #e6f5f3; --teal-bar: #14b8a6;
+      --amber: #92400e; --amber-bg: #fef3e2; --on-primary: #ffffff; --primary: #0f766e; --primary-hover: #0b5f59;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --radius: 8px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --app: #0a1222; --panel: #111c31; --panel-alt: #0e182b; --text: #e6ecf5; --muted: #a2afc4; --faint: #7483a0;
+        --border: #1f2d47; --border-strong: #2c3d5d; --navy: #e6ecf5; --teal: #5eead4; --teal-bg: rgba(45, 212, 191, 0.12);
+        --teal-bar: #2dd4bf; --amber: #fbbf24; --amber-bg: rgba(251, 191, 36, 0.12); --on-primary: #04211e; --primary: #2dd4bf; --primary-hover: #5eead4;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.55; color: var(--text); background: var(--app); -webkit-font-smoothing: antialiased; }
+    a { color: var(--teal); }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--teal-bar); outline-offset: 2px; border-radius: 4px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    .topbar { background: var(--panel); border-bottom: 1px solid var(--border); }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; font-size: 13px; }
+    .crumbs { display: flex; align-items: center; gap: 8px; color: var(--muted); min-width: 0; white-space: nowrap; overflow: hidden; }
+    .crumbs a { color: var(--muted); text-decoration: none; }
+    .crumbs a:hover { color: var(--teal); }
+    .crumbs span:last-child { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+    .crumbs .sep { color: var(--faint); }
+    .back { font-family: var(--mono); font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; text-decoration: none; white-space: nowrap; }
+    .back:hover { color: var(--teal); border-color: var(--teal-bar); }
+    .hero { background: var(--panel); border-bottom: 1px solid var(--border); padding: 28px 0; }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; color: var(--navy); }
+    .hero p { margin: 0; color: var(--muted); max-width: 720px; }
+    .hero .chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    main.wrap { display: grid; gap: 20px; padding-top: 20px; padding-bottom: 40px; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .panel-head h2 { margin: 0; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .panel-head .meta { font-size: 12px; color: var(--muted); }
+    .panel-body { padding: 18px; }
+    .panel-body > :first-child { margin-top: 0; }
+    .panel-body > :last-child { margin-bottom: 0; }
+    .label { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin: 0 0 4px; }
+    .chip { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+    .chip-high { background: var(--teal-bg); color: var(--teal); }
+    .chip-med { background: var(--amber-bg); color: var(--amber); }
+    .chip-neutral { background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border); }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+    .grid2 > div { padding: 16px 18px; }
+    .grid2 > div:nth-child(even) { border-left: 1px solid var(--border); }
+    .grid2 > div:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .grid2 p { margin: 0; }
+    ul.clean, ol.clean { margin: 0; padding-left: 20px; }
+    ul.clean li, ol.clean li { margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 14px; vertical-align: top; font-size: 14px; }
+    th { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); background: var(--panel-alt); border-bottom: 1px solid var(--border); }
+    td { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+    details.more { border-top: 1px solid var(--border); }
+    details.more:first-of-type { border-top: 0; }
+    details.more summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px 18px; font-weight: 600; }
+    details.more summary::-webkit-details-marker { display: none; }
+    details.more summary:hover { background: var(--panel-alt); }
+    .caret { width: 16px; height: 16px; color: var(--faint); transition: transform 0.15s ease; flex-shrink: 0; }
+    details.more[open] > summary .caret { transform: rotate(90deg); }
+    details.more .inner { padding: 0 18px 18px; }
+    details.more .inner > :first-child { margin-top: 0; }
+    .email { border: 1px solid var(--border); border-radius: 6px; background: var(--panel-alt); padding: 14px 16px; margin-top: 12px; }
+    .email .subj { font-weight: 600; margin: 0 0 8px; }
+    .email p { margin: 0 0 8px; font-size: 14px; }
+    .email p:last-child { margin-bottom: 0; }
+    .note { font-size: 13px; color: var(--muted); }
+    .callout { border-left: 3px solid var(--teal-bar); background: var(--teal-bg); padding: 12px 14px; border-radius: 4px; }
+    .callout p { margin: 0; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--panel); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--teal-bar); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 8px 0; }
+    .steps li::before { content: counter(s); width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--muted); }
+    .steps p { margin: 0; }
+    footer { border-top: 1px solid var(--border); background: var(--panel); font-size: 13px; color: var(--muted); }
+    footer .wrap { padding-top: 18px; padding-bottom: 18px; }
+    @media (max-width: 700px) {
+      .wrap { padding: 0 16px; }
+      .grid2 { grid-template-columns: 1fr; }
+      .grid2 > div:nth-child(even) { border-left: 0; }
+      .grid2 > div + div { border-top: 1px solid var(--border); }
+      .crumbs .hide-sm { display: none; }
+      .hero h1 { font-size: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .caret { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a class="hide-sm" href="index.html">Tripti Shrivastava</a><span class="sep hide-sm">/</span><a href="account-brief.html">Account Research Brief</a><span class="sep">/</span><span>Sample: Vita Coco</span></nav>
+      <a class="back" href="index.html">&larr; Back to profile</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Account brief: Vita Coco</h1>
+      <p>Scoped to the Vita Coco brand and its top US retailers (Walmart, Amazon, Instacart). Seller: Cartlight (fictional). Public sources only, as of Dec 3, 2026.</p>
+      <div class="chips"><span class="chip chip-high">Tier 1</span><span class="chip chip-neutral">Sample output</span><span class="chip chip-med">Qualification illustrative</span></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="brief-h">
+      <div class="panel-head"><h2 id="brief-h">One-page brief</h2><span class="meta">Read this before the call</span></div>
+      <div class="panel-body">
+        <p class="note">Why it qualifies (illustrative for this sample): intent surge on retail media analytics; estimated ACV $250K.</p>
+        <div class="callout"><p><strong>The angle:</strong> In 2027 Vita Coco's shelf changes three ways at once: pricing, a new premium brand (Copra) and more private label, often at the same retailers. Cartlight shows, retailer by retailer, whether the brand keeps its place online.</p></div>
+      </div>
+      <div class="grid2">
+        <div>
+          <p class="label">Why now</p>
+          <ul class="clean">
+            <li>Q4 gross margin guided to about 33%, with no offsetting price actions until early 2027. <a href="https://www.sec.gov/Archives/edgar/data/0001482981/000148298126000183/coco-20260930xexx991pressr.htm" target="_blank" rel="noopener">Q3 release</a></li>
+            <li>Acquired Copra, a super-premium Thai coconut water brand, in July 2026. <a href="https://www.sec.gov/Archives/edgar/data/0001482981/000148298126000183/coco-20260930xexx991pressr.htm" target="_blank" rel="noopener">Q3 release</a></li>
+            <li>Private label net sales up 152% in Q3, including Copra. <a href="https://www.sec.gov/Archives/edgar/data/0001482981/000148298126000183/coco-20260930xexx991pressr.htm" target="_blank" rel="noopener">Q3 release</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">First move</p>
+          <p><strong>Head of E-commerce</strong> (most likely champion). SDR email plus LinkedIn, offering a free snapshot of Vita Coco's rank on top coconut water searches at three retailers. Goal: a reply or snapshot request by day 20.</p>
+        </div>
+        <div>
+          <p class="label">Three questions</p>
+          <ol class="clean">
+            <li>When 2027 pricing lands, how will you see within a week where the online gap to store brands widens?</li>
+            <li>How will you know Copra is found on "premium coconut water" searches?</li>
+            <li>Where your private label product sits next to Vita Coco online, what share of search does the brand keep?</li>
+          </ol>
+        </div>
+        <div>
+          <p class="label">Top objection</p>
+          <p><strong>"Retailer portals and our agency already give us this."</strong> Answer: they give one retailer at a time. Cartlight shows all three side by side, against store brands, in the same week a price change lands.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="det-h">
+      <div class="panel-head"><h2 id="det-h">Details</h2><span class="meta">Expand as needed</span></div>
+      <details class="more"><summary><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Account snapshot</span></summary><div class="inner"><div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>What they sell</td><td>Coconut water, led by the Vita Coco brand; private label coconut water for retailers; Copra (super-premium, acquired July 2026)</td></tr><tr><td>Company</td><td>The Vita Coco Company, Inc. (NASDAQ: COCO), New York</td></tr><tr><td>Size</td><td>2026 net sales guidance $810M to $820M (raised Oct 22, 2026). 2025 net sales $610M.</td></tr><tr><td>Q3 2026</td><td>Net sales $244M, up 34%. Brand up 15%; private label up 152% (Copra added 16 points of growth).</td></tr><tr><td>Share</td><td>About 42% of US coconut water (third-party estimate, Arizton)</td></tr><tr><td>Leadership (public)</td><td>Martin Roper, CEO (former CEO of Boston Beer); Michael Kirban, Co-Founder and Executive Chairman; Corey Baker, CFO</td></tr></tbody></table></div></div></details>
+      <details class="more"><summary><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Triggers and pain hypotheses</span></summary><div class="inner"><div class="table-wrap"><table><thead><tr><th>Trigger</th><th>Hypothesis</th><th>Cartlight value prop</th></tr></thead><tbody><tr><td>Early-2027 pricing (Q4 margin about 33%)</td><td>Can't see quickly where the online gap to store brands widens, or whether search rank slips</td><td>Price-gap alerts and search rank by retailer</td></tr><tr><td>Copra acquisition</td><td>No clear read on whether shoppers searching premium terms find Copra</td><td>Launch tracking: rank, content, stock</td></tr><tr><td>Private label +152%</td><td>Hard to show retailers the brand earns placement next to store brands it also supplies</td><td>Brand vs. store brand share of search</td></tr><tr><td>Walmart reset added about 5 to 6 points to 2025 brand trends</td><td>The online side of the win isn't measured, so it's harder to repeat elsewhere</td><td>Retailer scorecards for the next reset</td></tr></tbody></table></div><p class="note">All hypotheses. Validate in discovery.</p></div></details>
+      <details class="more"><summary><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Buying committee</span></summary><div class="inner"><div class="table-wrap"><table><thead><tr><th>Role</th><th>Committee role</th><th>Cares about</th><th>Likely objection</th></tr></thead><tbody><tr><td>Head of E-commerce</td><td>Champion</td><td>Online share, search rank</td><td>"Our agency covers this"</td></tr><tr><td>VP Sales / National Accounts</td><td>Champion / user</td><td>Holding shelf and placement after pricing changes</td><td>"Retailer portals give us data"</td></tr><tr><td>Copra brand lead</td><td>User</td><td>A strong premium launch</td><td>"Too early"</td></tr><tr><td>CMO / VP Brand</td><td>Influencer</td><td>Household penetration, marketing efficiency</td><td>"Focused on sports and sponsorships"</td></tr><tr><td>Corey Baker, CFO</td><td>Budget gate</td><td>Margin, SG&amp;A leverage</td><td>"No new spend in a margin-down quarter"</td></tr><tr><td>Martin Roper, CEO</td><td>Economic buyer</td><td>Doubling US business, healthy pricing</td><td>Engage only with a business case</td></tr></tbody></table></div><p class="note">Commerce and marketing leaders aren't public. Verify on LinkedIn before outreach.</p></div></details>
+      <details class="more"><summary><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>All discovery questions</span></summary><div class="inner"><ol class="clean">
+        <li>When 2027 pricing lands, how will you see within a week where the online gap to store brands widens?</li>
+        <li>How are you measuring whether Copra is found on "premium" and "organic coconut water" searches?</li>
+        <li>Where your private label product sits next to Vita Coco online, what share of search does the brand keep?</li>
+        <li>The Walmart reset added real momentum. What would you need to show the next retailer to get the same?</li>
+        <li>How do you split retail media between Walmart, Amazon and Instacart today, and what would change it?</li>
+        <li>With Q4 margin guided down, what payback would finance need on a new tool?</li>
+      </ol></div></details>
+      <details class="more"><summary><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Competitive context</span></summary><div class="inner"><div class="table-wrap"><table><thead><tr><th>Competitor</th><th>Position</th><th>Why it matters</th></tr></thead><tbody><tr><td>Harmless Harvest</td><td>Premium, organic</td><td>Copra's direct rival in super-premium</td></tr><tr><td>ZICO, O.N.E.</td><td>Mainstream brands</td><td>Compete on the main shelf and in search</td></tr><tr><td>C2O, Goya</td><td>Value and multicultural</td><td>Price-sensitive shoppers when prices change</td></tr><tr><td>Retailer private label</td><td>Store brand</td><td>Often made by Vita Coco; sits next to the brand online</td></tr></tbody></table></div></div></details>
+      <details class="more"><summary><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>30/60-day play</span></summary><div class="inner"><div class="table-wrap"><table><thead><tr><th>Days</th><th>Persona</th><th>Touch</th><th>Goal</th></tr></thead><tbody><tr><td>1 to 10</td><td>E-commerce lead, VP Sales</td><td>LinkedIn ads and the landing page</td><td>Visits from 2+ committee roles</td></tr><tr><td>5 to 20</td><td>E-commerce lead</td><td>SDR emails 1 and 2: the free snapshot</td><td>Reply or snapshot request</td></tr><tr><td>10 to 30</td><td>VP Sales, Copra brand lead</td><td>AE note (email 3) and a Copra launch read</td><td>First meeting</td></tr><tr><td>31 to 45</td><td>E-commerce lead and VP Sales</td><td>Snapshot walkthrough; propose a 3-retailer pilot</td><td>Agreed pilot scope</td></tr><tr><td>45 to 60</td><td>CEO, CFO</td><td>Exec email (email 4) with a one-page business case</td><td>Opportunity created</td></tr></tbody></table></div><p><strong>Exit criteria.</strong> Day 30: 2+ committee roles engaged and 1 meeting held. Day 60: pilot agreed, ideally live before pricing changes, or opportunity created. If the account stays cold: keep ads on the e-commerce lead and re-trigger on the Q4 2026 earnings call.</p></div></details>
+      <details class="more"><summary><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Email drafts</span></summary><div class="inner"><p class="note">Under 120 words, one ask each, nothing non-public.</p><div class="email"><p class="label">1. SDR first touch to the e-commerce lead (day 5)</p><p class="subj">Subject: Coconut water search on Walmart.com</p><p>Hi [First name],</p><p>Coconut water is one of the fastest-growing beverage categories, and more of that growth is being decided on retailer search pages, where store brands and premium labels sit one scroll from yours.</p><p>We put together a short snapshot of where Vita Coco ranks on 10 top coconut water searches at Walmart.com, Amazon and Instacart, and what appears above it.</p><p>Want me to send it over? No call needed.</p><p>[Name], Cartlight</p></div><div class="email"><p class="label">2. SDR follow-up (day 9), new angle</p><p class="subj">Subject: Copra and the premium search</p><p>Hi [First name],</p><p>A different angle: with Copra joining the family, the searches that matter shift toward "premium" and "organic coconut water," where the incumbent premium brand is strong.</p><p>We can show where Copra shows up today on those terms, by retailer, before launch spend scales.</p><p>Worth a 15-minute look next week?</p><p>[Name]</p></div><div class="email"><p class="label">3. AE note to the VP Sales (day 12)</p><p class="subj">Subject: A retailer-by-retailer view for your next review</p><p>Hi [First name],</p><p>The Walmart reset added real momentum to the brand, and the next retailer will want the same proof that Vita Coco earns its placement.</p><p>We built a free snapshot of Vita Coco's online shelf at three retailers: search rank, price position and share of search next to store brands. Here it is: [landing page link].</p><p>If it's useful, I'd like 20 minutes to walk through what we'd track before your next retailer conversation.</p><p>[AE name], Cartlight</p></div><div class="email"><p class="label">4. Executive to executive, to the CEO (day 45)</p><p class="subj">Subject: How pricing changes land, retailer by retailer</p><p>Hi Martin,</p><p>Pricing changes rarely land the same way at every retailer. The online price gap and search rank can move in a week, and it usually shows up in the quarter before anyone sees why.</p><p>Our team has been working with yours on a view of exactly that across Walmart.com, Amazon and Instacart. I'd value 20 minutes to share what we're seeing and whether it's worth a pilot.</p><p>Would early next month work?</p><p>[Executive name], CEO, Cartlight</p></div></div></details>
+      <details class="more"><summary><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Sources</span></summary><div class="inner"><ul class="clean">
+        <li><a href="https://www.sec.gov/Archives/edgar/data/0001482981/000148298126000183/coco-20260930xexx991pressr.htm" target="_blank" rel="noopener">Q3 2026 results press release</a> (SEC 8-K, Oct 22, 2026)</li>
+        <li><a href="https://finviz.com/news/406743/vita-coco-beats-and-raises-again-but-freight-capacity-and-a-thin-q4-margin-guide-now-drive-the-story" target="_blank" rel="noopener">Q3 2026 analysis: Copra contribution and Q4 margin</a> (Earnings Whispers)</li>
+        <li><a href="https://www.fool.com/earnings/call-transcripts/2026/02/18/vita-coco-coco-q4-2025-earnings-call-transcript/" target="_blank" rel="noopener">Q4 2025 earnings call transcript</a> (Feb 18, 2026)</li>
+        <li><a href="https://www.barchart.com/story/news/408693/vita-cocos-q4-earnings-call-our-top-5-analyst-questions" target="_blank" rel="noopener">Q4 2025 analyst questions on the Walmart reset</a> (StockStory)</li>
+        <li><a href="https://statementdog.com/analysis/COCO/earnings_calls/312700" target="_blank" rel="noopener">Q1 2026 earnings call transcript</a> (Apr 29, 2026)</li>
+        <li><a href="https://stockanalysis.com/stocks/coco/transcripts/" target="_blank" rel="noopener">Earnings call and conference summaries</a> (2026)</li>
+        <li><a href="https://in.marketscreener.com/insider/MARTIN-ROPER-A03D91/" target="_blank" rel="noopener">Martin Roper profile</a> (MarketScreener)</li>
+        <li><a href="https://csimarket.com/stocks/COCO-Competitors" target="_blank" rel="noopener">Coconut water competitors</a> (CSIMarket)</li>
+        <li><a href="https://www.arizton.com/blog/coconut-water-market-growth-demand" target="_blank" rel="noopener">US coconut water share</a> (Arizton, third-party estimate)</li>
+      </ul><p class="note">Accessed Dec 3, 2026.</p></div></details>
+    </section>
+
+    <section class="panel" aria-labelledby="lp-h">
+      <div class="panel-head"><h2 id="lp-h">Landing page draft</h2><span class="meta">For the web team</span></div>
+      <div class="panel-body">
+        <p>Uses only the seller's branding, names no competitors and mentions pricing only in general terms. Sensitive specifics stay in this brief.</p>
+        <div class="actions"><a class="btn btn-secondary" href="account-brief-landing-sample.html">Open the landing page draft</a></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">Sample output of a Claude skill built by Tripti Shrivastava. Cartlight is a fictional company. Not affiliated with or endorsed by The Vita Coco Company. Public sources only.</div>
+  </footer>
+</body>
+</html>
